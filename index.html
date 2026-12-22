@@ -349,8 +349,11 @@
     <!-- Navigation Tabs -->
     <nav class="bg-white border-b border-slate-200">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1.5 py-2 overflow-x-auto">
+        <button type="button" data-tab="journey" class="nav-tab text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg transition whitespace-nowrap text-slate-700 hover:bg-slate-100">
+          Trilha de Hoje
+        </button>
         <button type="button" data-tab="hub" class="nav-tab active text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg transition whitespace-nowrap text-slate-700 hover:bg-slate-100">
-          Central de Cadernos (1-Clique)
+          Central de Cadernos (1-Clique) <span id="hubUpdatesNavBadge" class="hidden ml-1 inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-extrabold rounded-full bg-rose-500 text-white leading-none">0</span>
         </button>
         <button type="button" data-tab="flashcards" class="nav-tab text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg transition whitespace-nowrap text-slate-700 hover:bg-slate-100">
           Flashcards Interativos
@@ -371,8 +374,172 @@
   <!-- Main Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
 
+    <!-- TAB 0: TRILHA DE HOJE (CONFIGURÁVEL POR USUÁRIO) -->
+    <section id="tab-journey" class="tab-panel hidden fade-in space-y-5">
+      <!-- Top Summary Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">Etapa da Jornada</div>
+          <div id="jKpiStep" class="text-2xl font-extrabold text-blue-700 mt-1">Dia 1</div>
+          <div id="jKpiMode" class="text-[11px] text-slate-500 mt-0.5">Modo Equilibrado</div>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">Sequência (Streak)</div>
+          <div id="jKpiStreak" class="text-2xl font-extrabold text-emerald-700 mt-1">0 dias</div>
+          <div id="jKpiCompleted" class="text-[11px] text-slate-500 mt-0.5">0 sessões concluídas</div>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">Progresso de Hoje</div>
+          <div id="jKpiTodayPct" class="text-2xl font-extrabold text-indigo-700 mt-1">0%</div>
+          <div id="jKpiTodayMin" class="text-[11px] text-slate-500 mt-0.5">0 / 120 min</div>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-medium text-slate-500">Prazo até a Prova</div>
+          <div id="jKpiDaysLeft" class="text-2xl font-extrabold text-slate-900 mt-1">-- dias</div>
+          <div id="jKpiExamDate" class="text-[11px] text-slate-500 mt-0.5">18/04/2027</div>
+        </div>
+      </div>
+
+      <!-- Today's Focus & Quick Duration Override -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="jTodayBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800">Hoje</span>
+              <span id="jTodayProfileLabel" class="text-xs text-slate-500">Jornada personalizada</span>
+            </div>
+            <h2 id="jTodayTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">Carregando trilha...</h2>
+            <p id="jTodaySubtitle" class="text-xs text-slate-500 mt-0.5"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnToggleJourneyConfig" type="button" class="text-xs font-semibold px-3 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700">
+              ⚙️ Personalizar jornada
+            </button>
+            <button id="btnJourneyPrev" type="button" class="text-xs font-semibold px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700" title="Voltar etapa">
+              ↶ Etapa anterior
+            </button>
+            <button id="btnJourneySkip" type="button" class="text-xs font-semibold px-3 py-2 rounded-lg border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800" title="Pular para o próximo caderno">
+              ↻ Pular dia
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick time override for today -->
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+          <span class="text-xs font-semibold text-slate-600 mr-1">Tempo disponível hoje:</span>
+          <button type="button" data-j-min="30" class="j-min-pill text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700">30 min</button>
+          <button type="button" data-j-min="60" class="j-min-pill text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700">1h</button>
+          <button type="button" data-j-min="90" class="j-min-pill text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700">1h30</button>
+          <button type="button" data-j-min="120" class="j-min-pill text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700">2h</button>
+          <button type="button" data-j-min="180" class="j-min-pill text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700">3h</button>
+          <button type="button" data-j-min="240" class="j-min-pill text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700">4h</button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="jProgressBar" class="h-full bg-blue-600 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Configurable Journey Panel (Collapsible, Per Profile) -->
+      <div id="journeyConfigPanel" class="hidden bg-white rounded-2xl border border-blue-200 shadow-sm p-5 space-y-5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">Configurar minha jornada (salva só neste perfil)</h3>
+            <p class="text-xs text-slate-500">Cada usuário pode ter dias, tempo, foco, data da prova e ciclo de cadernos próprios.</p>
+          </div>
+          <button id="btnCloseJourneyConfig" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600">Fechar</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="space-y-2">
+            <label class="text-xs font-bold text-slate-700 block">Dias de estudo na semana</label>
+            <div id="jCfgDays" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div class="space-y-2">
+            <label for="jCfgMinutes" class="text-xs font-bold text-slate-700 block">Tempo padrão por dia (minutos)</label>
+            <input id="jCfgMinutes" type="number" min="20" max="480" step="10" class="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900" />
+          </div>
+
+          <div class="space-y-2">
+            <label for="jCfgMode" class="text-xs font-bold text-slate-700 block">Estilo da rotina (divisão dos blocos)</label>
+            <select id="jCfgMode" class="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900">
+              <option value="equilibrado">Equilibrado (20% Rev · 40% Teoria · 30% Questões · 10% Erros)</option>
+              <option value="reta_final">Reta Final / Questões (25% Rev · 15% Teoria · 45% Questões · 15% Erros)</option>
+              <option value="base">Base / Teoria (15% Rev · 55% Teoria · 20% Questões · 10% Erros)</option>
+              <option value="lei_seca">Lei Seca Express (30% Rev · 45% Lei Seca · 20% Questões · 5% Erros)</option>
+            </select>
+          </div>
+
+          <div class="space-y-2">
+            <label for="jCfgSimDay" class="text-xs font-bold text-slate-700 block">Dia fixo de Simulado / Discursiva (C07)</label>
+            <select id="jCfgSimDay" class="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900">
+              <option value="-1">Nenhum (só rotação de cadernos)</option>
+              <option value="6">Sábado</option>
+              <option value="0">Domingo</option>
+              <option value="5">Sexta-feira</option>
+              <option value="3">Quarta-feira</option>
+            </select>
+          </div>
+
+          <div class="space-y-2">
+            <label for="jCfgExamDate" class="text-xs font-bold text-slate-700 block">Data-alvo da prova</label>
+            <input id="jCfgExamDate" type="date" class="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900" />
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-xs font-bold text-slate-700">Cadernos incluídos no ciclo (na ordem abaixo)</label>
+            <button id="btnJourneySelectAllDocs" type="button" class="text-[11px] font-semibold text-blue-700 hover:underline">Marcar todos os principais</button>
+          </div>
+          <div id="jCfgDocs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button id="btnJourneyResetConfig" type="button" class="text-xs font-semibold px-3 py-2 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700">Restaurar padrão</button>
+          <button id="btnJourneySaveConfig" type="button" class="text-xs font-bold px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white">Salvar minha jornada</button>
+        </div>
+      </div>
+
+      <!-- Guided 4-Step Action Cards -->
+      <div id="jStepsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <!-- Complete Day CTA -->
+      <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm">
+        <div>
+          <div class="text-sm font-bold">Terminou a sessão de hoje?</div>
+          <div class="text-xs text-slate-300">Conclua o dia para atualizar sua sequência (streak) e avançar automaticamente para o próximo caderno.</div>
+        </div>
+        <button id="btnJourneyCompleteDay" type="button" class="text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition whitespace-nowrap">
+          ✓ Concluir dia e avançar
+        </button>
+      </div>
+
+      <!-- Upcoming Cycle Preview -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+        <h3 class="text-sm font-bold text-slate-900">Próximas etapas do seu ciclo</h3>
+        <div id="jUpcomingList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+      </div>
+    </section>
+
     <!-- TAB 1: CENTRAL DE CADERNOS -->
     <section id="tab-hub" class="tab-panel fade-in space-y-6">
+      <!-- Unread Content Updates Banner -->
+      <div id="updatesBanner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+            <h3 id="updatesBannerTitle" class="text-sm font-bold text-amber-950">Novos conteúdos nos cadernos</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <a href="https://drive.google.com/drive/folders/1coOYuLaPXLUbM0_4M9U-yuCUFOIGaRNv" target="_blank" rel="noopener" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 text-amber-900">Pasta colaborativa ↗</a>
+            <button id="btnMarkAllUpdatesSeen" type="button" class="text-[11px] font-bold px-3 py-1 rounded-lg bg-amber-800 hover:bg-amber-900 text-white">✓ Marcar todas como vistas</button>
+          </div>
+        </div>
+        <div id="updatesBannerList" class="space-y-2"></div>
+      </div>
       <!-- KPI Strip -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
@@ -749,6 +916,11 @@
 
   <script>
     (function () {
+      // Declarações antecipadas para evitar Temporal Dead Zone (TDZ)
+      let contentUpdates = [];
+      let seenUpdates = [];
+      let journeyState = null;
+
       // ---------- CONFIGURAÇÃO OPCIONAL: FIREBASE CLOUD SYNC ----------
       // Cole aqui o objeto firebaseConfig do seu projeto (Firebase Console -> Configurações do projeto).
       // Enquanto apiKey estiver vazia, o app roda 100% em modo local (localStorage + Backup JSON).
@@ -806,6 +978,8 @@
             cardProgress,
             simHistory: typeof simHistory !== 'undefined' ? simHistory : [],
             errorEntries: typeof errorEntries !== 'undefined' ? errorEntries : [],
+            journeyState: typeof journeyState !== 'undefined' ? journeyState : null,
+            seenUpdates: typeof seenUpdates !== 'undefined' ? seenUpdates : [],
             theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'
           };
           await fbDb.collection('users').doc(fbUser.uid).set(payload, { merge: true });
@@ -838,6 +1012,8 @@
             if (d.cardProgress) localStorage.setItem(pKey('cards_v1'), JSON.stringify(d.cardProgress));
             if (d.simHistory) localStorage.setItem(pKey('sims_v1'), JSON.stringify(d.simHistory));
             if (d.errorEntries) localStorage.setItem(pKey('errors_v1'), JSON.stringify(d.errorEntries));
+            if (d.journeyState) localStorage.setItem(pKey('journey_v1'), JSON.stringify(d.journeyState));
+            if (Array.isArray(d.seenUpdates)) localStorage.setItem(pKey('seen_updates_v1'), JSON.stringify(d.seenUpdates));
             if (d.theme === 'dark' || d.theme === 'light') localStorage.setItem(pKey('theme_v1'), d.theme);
           }
           loadState();
@@ -1137,6 +1313,10 @@
         if (typeof renderSimulators === 'function') renderSimulators();
         if (typeof renderErrors === 'function') renderErrors();
         if (activeTab === 'lab' && typeof drawFSRSChart === 'function') drawFSRSChart();
+        if (typeof loadSeenUpdates === 'function') loadSeenUpdates();
+        if (typeof renderUpdatesUI === 'function') renderUpdatesUI();
+        if (typeof loadJourneyState === 'function') loadJourneyState();
+        if (typeof renderJourney === 'function') renderJourney();
         applyProfileTheme();
       }
       function applyTheme(mode) {
@@ -2174,6 +2354,9 @@
         document.querySelectorAll('.tab-panel').forEach(panel => {
           panel.classList.toggle('hidden', panel.id !== 'tab-' + tabId);
         });
+        if (tabId === 'journey' && typeof renderJourney === 'function') {
+          renderJourney();
+        }
         if (tabId === 'flashcards') {
           renderDeckSelector();
           renderCard();
@@ -2238,7 +2421,12 @@
             <article class="bg-white rounded-xl border ${done ? 'border-emerald-300 ring-1 ring-emerald-200' : 'border-slate-200'} shadow-sm p-4 flex flex-col justify-between gap-3 transition hover:shadow-md">
               <div class="space-y-2.5">
                 <div class="flex items-start justify-between gap-2">
-                  <span class="text-[11px] font-bold px-2 py-0.5 rounded border ${badgeColor}">${d.badge}</span>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded border ${badgeColor}">${d.badge}</span>
+                    ${typeof getUnreadUpdatesForDoc === 'function' && getUnreadUpdatesForDoc(d.id).length > 0
+                      ? `<button type="button" data-mark-doc-seen="${d.id}" title="Clique para marcar novidades como vistas" class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white">● ${getUnreadUpdatesForDoc(d.id).length} Novo</button>`
+                      : ''}
+                  </div>
                   <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 cursor-pointer select-none">
                     <input type="checkbox" data-doc-check="${d.id}" ${done ? 'checked' : ''} class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
                     <span>${done ? 'Concluído' : 'Marcar'}</span>
@@ -2262,6 +2450,13 @@
           `;
         }).join('');
 
+        grid.querySelectorAll('[data-mark-doc-seen]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (typeof markDocUpdatesSeen === 'function') markDocUpdatesSeen(btn.dataset.markDocSeen);
+          });
+        });
         grid.querySelectorAll('[data-doc-check]').forEach(chk => {
           chk.addEventListener('change', (e) => {
             const id = e.target.dataset.docCheck;
@@ -3316,6 +3511,623 @@
 
       const btnSyncSheets = document.getElementById('btnSyncSheets');
       if (btnSyncSheets) btnSyncSheets.addEventListener('click', () => loadExtraCardsFromSheets(true));
+
+
+      // ---------- TRILHA / JORNADA CONFIGURÁVEL POR USUÁRIO ----------
+      const JOURNEY_MODES = {
+        equilibrado: { label: 'Equilibrado', weights: { review: 20, theory: 40, practice: 30, closing: 10 } },
+        reta_final:  { label: 'Reta Final / Questões', weights: { review: 25, theory: 15, practice: 45, closing: 15 } },
+        base:        { label: 'Base / Teoria', weights: { review: 15, theory: 55, practice: 20, closing: 10 } },
+        lei_seca:    { label: 'Lei Seca Express', weights: { review: 30, theory: 45, practice: 20, closing: 5 } }
+      };
+      const WEEKDAY_LABELS = [
+        { d: 1, short: 'Seg' }, { d: 2, short: 'Ter' }, { d: 3, short: 'Qua' },
+        { d: 4, short: 'Qui' }, { d: 5, short: 'Sex' }, { d: 6, short: 'Sáb' }, { d: 0, short: 'Dom' }
+      ];
+      const DEFAULT_JOURNEY_DOCS = ['c01', 'c02', 'c03', 'leiseca', 'c04', 'c05', 'c06'];
+
+      function defaultJourneyState() {
+        return {
+          daysOfWeek: [1, 2, 3, 4, 5, 6],
+          defaultMinutes: 120,
+          todayMinutesOverride: null,
+          mode: 'equilibrado',
+          simDay: 6,
+          examDate: '2027-04-18',
+          docCycle: [...DEFAULT_JOURNEY_DOCS],
+          currentStepIndex: 0,
+          completedSessions: 0,
+          streak: 0,
+          lastCompletedDate: '',
+          checkedDate: '',
+          checkedBlocks: {}
+        };
+      }
+
+      journeyState = defaultJourneyState();
+
+      function getTodayISO() {
+        const d = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+      }
+
+      function loadJourneyState() {
+        const def = defaultJourneyState();
+        try {
+          const raw = localStorage.getItem(pKey('journey_v1'));
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            journeyState = Object.assign({}, def, parsed || {});
+            if (!Array.isArray(journeyState.docCycle) || journeyState.docCycle.length === 0) {
+              journeyState.docCycle = [...DEFAULT_JOURNEY_DOCS];
+            }
+            if (!Array.isArray(journeyState.daysOfWeek) || journeyState.daysOfWeek.length === 0) {
+              journeyState.daysOfWeek = [1, 2, 3, 4, 5, 6];
+            }
+            if (!journeyState.checkedBlocks || typeof journeyState.checkedBlocks !== 'object') {
+              journeyState.checkedBlocks = {};
+            }
+          } else {
+            journeyState = def;
+          }
+        } catch (e) {
+          journeyState = def;
+        }
+        if (journeyState.checkedDate !== getTodayISO()) {
+          journeyState.checkedDate = getTodayISO();
+          journeyState.checkedBlocks = {};
+          journeyState.todayMinutesOverride = null;
+        }
+      }
+
+      function saveJourneyState(syncCloud = true) {
+        try { localStorage.setItem(pKey('journey_v1'), JSON.stringify(journeyState)); } catch (e) {}
+        if (syncCloud && typeof scheduleCloudPush === 'function') scheduleCloudPush();
+      }
+
+      function getDocForStep(stepIdx, forceWeekday) {
+        const cycle = (journeyState.docCycle && journeyState.docCycle.length) ? journeyState.docCycle : DEFAULT_JOURNEY_DOCS;
+        const simDay = Number(journeyState.simDay);
+        if (typeof forceWeekday === 'number' && simDay >= 0 && forceWeekday === simDay) {
+          const simDoc = DOCUMENTS.find(d => d.id === 'c07');
+          if (simDoc) return { doc: simDoc, isSimDay: true };
+        }
+        const docId = cycle[Math.abs(stepIdx) % cycle.length];
+        const found = DOCUMENTS.find(d => d.id === docId) || DOCUMENTS.find(d => d.id === 'c01') || DOCUMENTS[0];
+        return { doc: found, isSimDay: found.id === 'c07' };
+      }
+
+      function getDaysUntilExam() {
+        const targetStr = journeyState.examDate || '2027-04-18';
+        const parts = targetStr.split('-').map(Number);
+        if (parts.length !== 3) return null;
+        const target = new Date(parts[0], parts[1] - 1, parts[2]);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+      }
+
+      function formatExamDateBR(iso) {
+        const parts = (iso || '2027-04-18').split('-');
+        return parts.length === 3 ? parts[2] + '/' + parts[1] + '/' + parts[0] : iso;
+      }
+
+      function jumpToTimerMinutes(minutes) {
+        switchTab('timer');
+        const customInput = document.getElementById('customTimerMin');
+        if (customInput) {
+          customInput.value = minutes;
+        }
+        // Try setting timer preset if button exists, else update display toast
+        if (typeof setTimerMinutes === 'function') {
+          setTimerMinutes(minutes);
+        } else if (typeof timerRemaining !== 'undefined') {
+          timerRemaining = minutes * 60;
+          if (typeof renderTimer === 'function') renderTimer();
+        }
+        showToast('Cronômetro ajustado para ' + minutes + ' min.');
+      }
+
+      function renderJourneyConfig() {
+        const daysEl = document.getElementById('jCfgDays');
+        if (daysEl) {
+          daysEl.innerHTML = WEEKDAY_LABELS.map(w => {
+            const active = journeyState.daysOfWeek.includes(w.d);
+            return '<button type="button" data-cfg-day="' + w.d + '" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ' +
+              (active ? 'bg-blue-700 border-blue-700 text-white' : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50') +
+              '">' + w.short + '</button>';
+          }).join('');
+          daysEl.querySelectorAll('[data-cfg-day]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              btn.classList.toggle('bg-blue-700');
+              btn.classList.toggle('border-blue-700');
+              btn.classList.toggle('text-white');
+              btn.classList.toggle('bg-white');
+              btn.classList.toggle('border-slate-300');
+              btn.classList.toggle('text-slate-700');
+            });
+          });
+        }
+        const minEl = document.getElementById('jCfgMinutes');
+        if (minEl) minEl.value = journeyState.defaultMinutes || 120;
+        const modeEl = document.getElementById('jCfgMode');
+        if (modeEl) modeEl.value = journeyState.mode || 'equilibrado';
+        const simEl = document.getElementById('jCfgSimDay');
+        if (simEl) simEl.value = String(journeyState.simDay ?? 6);
+        const examEl = document.getElementById('jCfgExamDate');
+        if (examEl) examEl.value = journeyState.examDate || '2027-04-18';
+
+        const docsEl = document.getElementById('jCfgDocs');
+        if (docsEl) {
+          docsEl.innerHTML = DOCUMENTS.map(doc => {
+            const checked = journeyState.docCycle.includes(doc.id);
+            return '<label class="flex items-start gap-2 p-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer text-xs">' +
+              '<input type="checkbox" data-cfg-doc="' + doc.id + '" ' + (checked ? 'checked' : '') + ' class="mt-0.5 rounded border-slate-300 text-blue-700" />' +
+              '<span><span class="font-bold text-slate-900 block">' + doc.title + '</span><span class="text-[11px] text-slate-500">' + (doc.badge || '') + '</span></span>' +
+              '</label>';
+          }).join('');
+        }
+      }
+
+      function renderJourney() {
+        const container = document.getElementById('jStepsContainer');
+        if (!container) return;
+
+        const modeObj = JOURNEY_MODES[journeyState.mode] || JOURNEY_MODES.equilibrado;
+        const totalMin = Number(journeyState.todayMinutesOverride || journeyState.defaultMinutes || 120);
+        const todayWeekday = new Date().getDay();
+        const isStudyDay = journeyState.daysOfWeek.includes(todayWeekday);
+        const { doc: todayDoc, isSimDay } = getDocForStep(journeyState.currentStepIndex, todayWeekday);
+        const prof = (typeof profiles !== 'undefined' && Array.isArray(profiles))
+          ? profiles.find(x => x.id === activeProfileId)
+          : null;
+
+        // Calculate minutes per block
+        const w = modeObj.weights;
+        const revMin = Math.max(5, Math.round(totalMin * w.review / 100));
+        const theoMin = Math.max(10, Math.round(totalMin * w.theory / 100));
+        const pracMin = Math.max(5, Math.round(totalMin * w.practice / 100));
+        const closeMin = Math.max(5, totalMin - revMin - theoMin - pracMin);
+
+        // KPIs
+        const dueCount = typeof getDueCount === 'function' ? getDueCount() : 0;
+        const revTarget = Math.min(dueCount || 15, Math.max(10, Math.round(revMin * 0.8)));
+
+        const kpiStep = document.getElementById('jKpiStep');
+        if (kpiStep) kpiStep.textContent = 'Dia ' + (journeyState.currentStepIndex + 1);
+        const kpiMode = document.getElementById('jKpiMode');
+        if (kpiMode) kpiMode.textContent = 'Modo ' + modeObj.label;
+        const kpiStreak = document.getElementById('jKpiStreak');
+        if (kpiStreak) kpiStreak.textContent = (journeyState.streak || 0) + (journeyState.streak === 1 ? ' dia' : ' dias');
+        const kpiCompleted = document.getElementById('jKpiCompleted');
+        if (kpiCompleted) kpiCompleted.textContent = (journeyState.completedSessions || 0) + ' sessões concluídas';
+
+        const blocks = [
+          {
+            key: 'review',
+            num: 1,
+            minutes: revMin,
+            badge: 'Aquecimento',
+            badgeCls: 'bg-blue-100 text-blue-800',
+            title: 'Revisão Espaçada (FSRS-Lite)',
+            desc: 'Comece limpando os flashcards vencidos do seu ciclo (' + dueCount + ' pendentes hoje). Meta sugerida: ~' + revTarget + ' cards em ' + revMin + ' min.',
+            actions: [
+              { label: 'Ir para Revisão de Hoje →', cls: 'bg-blue-700 hover:bg-blue-800 text-white', onClick: "selectDeck('due'); switchTab('flashcards');" },
+              { label: 'Timer ' + revMin + 'm', cls: 'border border-slate-300 bg-white hover:bg-slate-50 text-slate-700', onClick: 'window.__jTimer(' + revMin + ')' }
+            ]
+          },
+          {
+            key: 'theory',
+            num: 2,
+            minutes: theoMin,
+            badge: isSimDay ? 'Simulado / Discursiva' : 'Conteúdo Principal',
+            badgeCls: isSimDay ? 'bg-purple-100 text-purple-800' : 'bg-indigo-100 text-indigo-800',
+            title: todayDoc.title,
+            desc: (todayDoc.subtitle || 'Estude o bloco principal do dia com foco em lei seca, prazos e distinções literais.') + ' Bloco sugerido: ' + theoMin + ' min.',
+            actions: [
+              { label: 'Abrir caderno ↗', cls: 'bg-indigo-700 hover:bg-indigo-800 text-white', href: todayDoc.url },
+              { label: 'Timer ' + theoMin + 'm', cls: 'border border-slate-300 bg-white hover:bg-slate-50 text-slate-700', onClick: 'window.__jTimer(' + theoMin + ')' }
+            ]
+          },
+          {
+            key: 'practice',
+            num: 3,
+            minutes: pracMin,
+            badge: 'Prática Ativa',
+            badgeCls: 'bg-amber-100 text-amber-800',
+            title: isSimDay ? 'Questões & Situação-Problema (C07)' : 'Fixação e Questões do Tema',
+            desc: isSimDay
+              ? 'Resolva questões Certo/Errado cronometradas e rascunhe 1 resposta discursiva no Caderno 07 em ' + pracMin + ' min.'
+              : 'Resolva as questões C/E ao final do caderno e revise o deck específico (' + (todayDoc.deckId || 'all').toUpperCase() + ') por ' + pracMin + ' min.',
+            actions: [
+              { label: 'Flashcards do tema →', cls: 'bg-amber-600 hover:bg-amber-700 text-white', onClick: "selectDeck('" + (todayDoc.deckId || 'all') + "'); switchTab('flashcards');" },
+              { label: 'Abrir Caderno 07 ↗', cls: 'border border-slate-300 bg-white hover:bg-slate-50 text-slate-700', href: (DOCUMENTS.find(d => d.id === 'c07') || todayDoc).url }
+            ]
+          },
+          {
+            key: 'closing',
+            num: 4,
+            minutes: closeMin,
+            badge: 'Fechamento',
+            badgeCls: 'bg-emerald-100 text-emerald-800',
+            title: 'Caderno de Erros & Consolidação',
+            desc: 'Registre os erros do dia e pontos de pegadinha do Cebraspe para não repetir na prova. Reserve ' + closeMin + ' min.',
+            actions: [
+              { label: 'Registrar no Lab / Erros →', cls: 'bg-emerald-700 hover:bg-emerald-800 text-white', onClick: "switchTab('lab');" }
+            ]
+          }
+        ];
+
+        const doneMinutes = blocks.reduce((acc, b) => acc + (journeyState.checkedBlocks[b.key] ? b.minutes : 0), 0);
+        const pct = Math.round((doneMinutes / totalMin) * 100);
+
+        const kpiPct = document.getElementById('jKpiTodayPct');
+        if (kpiPct) kpiPct.textContent = pct + '%';
+        const kpiMin = document.getElementById('jKpiTodayMin');
+        if (kpiMin) kpiMin.textContent = doneMinutes + ' / ' + totalMin + ' min';
+        const bar = document.getElementById('jProgressBar');
+        if (bar) bar.style.width = pct + '%';
+
+        const daysLeft = getDaysUntilExam();
+        const kpiDays = document.getElementById('jKpiDaysLeft');
+        if (kpiDays) kpiDays.textContent = daysLeft !== null ? (daysLeft >= 0 ? daysLeft + ' dias' : 'Concluída') : '--';
+        const kpiExam = document.getElementById('jKpiExamDate');
+        if (kpiExam) kpiExam.textContent = formatExamDateBR(journeyState.examDate);
+
+        const todayUnread = (typeof getUnreadUpdatesForDoc === 'function') ? getUnreadUpdatesForDoc(todayDoc.id).length : 0;
+        const badgeEl = document.getElementById('jTodayBadge');
+        if (badgeEl) {
+          badgeEl.textContent = (todayUnread > 0 ? '● Novo conteúdo · ' : '') + (isSimDay ? 'Dia de Simulado / Discursiva' : (isStudyDay ? 'Dia de Estudo' : 'Dia de Descanso (opcional)'));
+          badgeEl.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold ' +
+            (isSimDay ? 'bg-purple-100 text-purple-800' : (isStudyDay ? 'bg-blue-100 text-blue-800' : 'bg-slate-200 text-slate-700'));
+        }
+        const profLabel = document.getElementById('jTodayProfileLabel');
+        if (profLabel) profLabel.textContent = 'Perfil: ' + (prof ? prof.name : 'Ativo') + ' · ' + journeyState.docCycle.length + ' cadernos no ciclo';
+        const titleEl = document.getElementById('jTodayTitle');
+        if (titleEl) titleEl.textContent = todayDoc.title;
+        const subEl = document.getElementById('jTodaySubtitle');
+        if (subEl) subEl.textContent = 'Roteiro automático de ' + totalMin + ' min (' + w.review + '% revisão · ' + w.theory + '% teoria · ' + w.practice + '% prática · ' + w.closing + '% erros).';
+
+        // Highlight active quick minute pill
+        document.querySelectorAll('.j-min-pill').forEach(btn => {
+          const val = Number(btn.dataset.jMin);
+          const isAct = val === totalMin;
+          btn.className = 'j-min-pill text-xs font-semibold px-3 py-1.5 rounded-lg border transition ' +
+            (isAct ? 'bg-blue-700 border-blue-700 text-white' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700');
+        });
+
+        // Expose safe timer bridge
+        window.__jTimer = jumpToTimerMinutes;
+
+        // Render 4 step cards
+        container.innerHTML = blocks.map(b => {
+          const checked = !!journeyState.checkedBlocks[b.key];
+          const actionBtns = b.actions.map(a => {
+            if (a.href) {
+              return '<a href="' + a.href + '" target="_blank" rel="noopener" class="inline-flex items-center text-xs font-semibold px-3 py-2 rounded-lg transition ' + a.cls + '">' + a.label + '</a>';
+            }
+            return '<button type="button" onclick="' + a.onClick + '" class="inline-flex items-center text-xs font-semibold px-3 py-2 rounded-lg transition ' + a.cls + '">' + a.label + '</button>';
+          }).join('');
+          return '<div class="rounded-2xl border p-5 shadow-sm transition flex flex-col justify-between gap-4 ' +
+            (checked ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-slate-200') + '">' +
+            '<div class="space-y-2.5">' +
+              '<div class="flex items-start justify-between gap-2">' +
+                '<div class="flex items-center gap-2">' +
+                  '<span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-extrabold ' +
+                    (checked ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-white') + '">' + (checked ? '✓' : b.num) + '</span>' +
+                  '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full ' + b.badgeCls + '">' + b.badge + '</span>' +
+                '</div>' +
+                '<label class="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer ' + (checked ? 'text-emerald-800' : 'text-slate-600') + '">' +
+                  '<input type="checkbox" data-j-check="' + b.key + '" ' + (checked ? 'checked' : '') + ' class="w-4 h-4 rounded border-slate-300 text-emerald-600" />' +
+                  '<span>' + b.minutes + ' min</span>' +
+                '</label>' +
+              '</div>' +
+              '<h3 class="text-sm sm:text-base font-bold text-slate-900">' + b.title + '</h3>' +
+              '<p class="text-xs text-slate-600 leading-relaxed">' + b.desc + '</p>' +
+            '</div>' +
+            '<div class="flex flex-wrap gap-2 pt-1">' + actionBtns + '</div>' +
+          '</div>';
+        }).join('');
+
+        container.querySelectorAll('[data-j-check]').forEach(chk => {
+          chk.addEventListener('change', () => {
+            const key = chk.dataset.jCheck;
+            journeyState.checkedBlocks[key] = chk.checked;
+            journeyState.checkedDate = getTodayISO();
+            saveJourneyState(true);
+            renderJourney();
+          });
+        });
+
+        // Render upcoming 4 steps
+        const upEl = document.getElementById('jUpcomingList');
+        if (upEl) {
+          const upcoming = [];
+          for (let offset = 1; offset <= 4; offset++) {
+            const dObj = getDocForStep(journeyState.currentStepIndex + offset);
+            upcoming.push('<div class="rounded-xl border border-slate-200 bg-slate-50 p-3">' +
+              '<div class="text-[11px] font-bold text-slate-500">Etapa ' + (journeyState.currentStepIndex + offset + 1) + '</div>' +
+              '<div class="text-xs font-bold text-slate-900 mt-0.5 line-clamp-2">' + dObj.doc.title + '</div>' +
+              '<div class="text-[11px] text-slate-500 mt-1">' + (dObj.doc.badge || 'Caderno') + '</div>' +
+            '</div>');
+          }
+          upEl.innerHTML = upcoming.join('');
+        }
+      }
+
+      // Wire Journey events
+      const btnToggleCfg = document.getElementById('btnToggleJourneyConfig');
+      if (btnToggleCfg) btnToggleCfg.addEventListener('click', () => {
+        const panel = document.getElementById('journeyConfigPanel');
+        if (!panel) return;
+        const willOpen = panel.classList.contains('hidden');
+        panel.classList.toggle('hidden');
+        if (willOpen) renderJourneyConfig();
+      });
+      const btnCloseCfg = document.getElementById('btnCloseJourneyConfig');
+      if (btnCloseCfg) btnCloseCfg.addEventListener('click', () => {
+        const panel = document.getElementById('journeyConfigPanel');
+        if (panel) panel.classList.add('hidden');
+      });
+      document.querySelectorAll('.j-min-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          journeyState.todayMinutesOverride = Number(btn.dataset.jMin);
+          saveJourneyState(true);
+          renderJourney();
+        });
+      });
+      const btnSaveCfg = document.getElementById('btnJourneySaveConfig');
+      if (btnSaveCfg) btnSaveCfg.addEventListener('click', () => {
+        const selectedDays = Array.from(document.querySelectorAll('#jCfgDays [data-cfg-day]'))
+          .filter(b => b.classList.contains('bg-blue-700'))
+          .map(b => Number(b.dataset.cfgDay));
+        const selectedDocs = Array.from(document.querySelectorAll('#jCfgDocs [data-cfg-doc]'))
+          .filter(c => c.checked)
+          .map(c => c.dataset.cfgDoc);
+        if (selectedDays.length === 0) {
+          showToast('Escolha pelo menos 1 dia da semana.');
+          return;
+        }
+        if (selectedDocs.length === 0) {
+          showToast('Escolha pelo menos 1 caderno para o ciclo.');
+          return;
+        }
+        const minVal = Math.max(20, Math.min(480, Number(document.getElementById('jCfgMinutes').value) || 120));
+        journeyState.daysOfWeek = selectedDays;
+        journeyState.defaultMinutes = minVal;
+        journeyState.todayMinutesOverride = null;
+        journeyState.mode = document.getElementById('jCfgMode').value || 'equilibrado';
+        journeyState.simDay = Number(document.getElementById('jCfgSimDay').value);
+        journeyState.examDate = document.getElementById('jCfgExamDate').value || '2027-04-18';
+        journeyState.docCycle = selectedDocs;
+        saveJourneyState(true);
+        const panel = document.getElementById('journeyConfigPanel');
+        if (panel) panel.classList.add('hidden');
+        renderJourney();
+        showToast('Jornada personalizada salva neste perfil!');
+      });
+      const btnSelAllDocs = document.getElementById('btnJourneySelectAllDocs');
+      if (btnSelAllDocs) btnSelAllDocs.addEventListener('click', () => {
+        document.querySelectorAll('#jCfgDocs [data-cfg-doc]').forEach(chk => {
+          chk.checked = DEFAULT_JOURNEY_DOCS.includes(chk.dataset.cfgDoc);
+        });
+      });
+      const btnResetCfg = document.getElementById('btnJourneyResetConfig');
+      if (btnResetCfg) btnResetCfg.addEventListener('click', () => {
+        const keepStep = journeyState.currentStepIndex;
+        const keepStreak = journeyState.streak;
+        const keepDone = journeyState.completedSessions;
+        journeyState = defaultJourneyState();
+        journeyState.currentStepIndex = keepStep;
+        journeyState.streak = keepStreak;
+        journeyState.completedSessions = keepDone;
+        saveJourneyState(true);
+        renderJourneyConfig();
+        renderJourney();
+        showToast('Configuração restaurada para o padrão.');
+      });
+      const btnJPrev = document.getElementById('btnJourneyPrev');
+      if (btnJPrev) btnJPrev.addEventListener('click', () => {
+        journeyState.currentStepIndex = Math.max(0, journeyState.currentStepIndex - 1);
+        saveJourneyState(true);
+        renderJourney();
+      });
+      const btnJSkip = document.getElementById('btnJourneySkip');
+      if (btnJSkip) btnJSkip.addEventListener('click', () => {
+        journeyState.currentStepIndex += 1;
+        journeyState.checkedBlocks = {};
+        journeyState.checkedDate = getTodayISO();
+        saveJourneyState(true);
+        renderJourney();
+        showToast('Avançado para a próxima etapa.');
+      });
+      const btnJComplete = document.getElementById('btnJourneyCompleteDay');
+      if (btnJComplete) btnJComplete.addEventListener('click', () => {
+        const today = getTodayISO();
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        const pad = n => String(n).padStart(2, '0');
+        const yIso = yesterday.getFullYear() + '-' + pad(yesterday.getMonth() + 1) + '-' + pad(yesterday.getDate());
+        if (journeyState.lastCompletedDate !== today) {
+          journeyState.streak = (journeyState.lastCompletedDate === yIso) ? (journeyState.streak + 1) : Math.max(1, (journeyState.lastCompletedDate === '' ? 1 : 1));
+          journeyState.lastCompletedDate = today;
+          journeyState.completedSessions = (journeyState.completedSessions || 0) + 1;
+        }
+        journeyState.currentStepIndex += 1;
+        journeyState.checkedBlocks = {};
+        journeyState.checkedDate = today;
+        journeyState.todayMinutesOverride = null;
+        saveJourneyState(true);
+        renderJourney();
+        showToast('Dia concluído! Sequência atual: ' + journeyState.streak + (journeyState.streak === 1 ? ' dia.' : ' dias.'));
+      });
+
+      loadJourneyState();
+      renderJourney();
+
+
+      // ---------- NOTIFICAÇÕES DE CONTEÚDO NOVO (ABA "Atualizacoes" NO GOOGLE SHEETS) ----------
+      const SHEETS_UPDATES_URL = 'https://docs.google.com/spreadsheets/d/1D2rFHv6g7vf9O_d8asIKo_k784vtuxdEJwkFgtiTFQk/gviz/tq?tqx=out:csv&sheet=Atualizacoes';
+      const SHEETS_UPDATES_CACHE_KEY = 'anpd2027_sheets_updates_v1';
+
+
+      function loadSeenUpdates() {
+        try {
+          if (!Array.isArray(seenUpdates)) seenUpdates = []; const raw = localStorage.getItem(pKey('seen_updates_v1'));
+          const parsed = raw ? JSON.parse(raw) : [];
+          seenUpdates = Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          seenUpdates = [];
+        }
+      }
+
+      function saveSeenUpdates(syncCloud = true) {
+        try { localStorage.setItem(pKey('seen_updates_v1'), JSON.stringify(seenUpdates)); } catch (e) {}
+        if (syncCloud && typeof scheduleCloudPush === 'function') scheduleCloudPush();
+      }
+
+      function getUnreadUpdates() {
+        const seenSet = new Set(seenUpdates);
+        return contentUpdates.filter(u => u && u.id_update && !seenSet.has(u.id_update));
+      }
+
+      function getUnreadUpdatesForDoc(docId) {
+        return getUnreadUpdates().filter(u => u.doc_id === docId);
+      }
+
+      function markUpdateSeen(idUpdate) {
+        if (!idUpdate) return;
+        if (!seenUpdates.includes(idUpdate)) {
+          seenUpdates.push(idUpdate);
+          saveSeenUpdates(true);
+        }
+        renderUpdatesUI();
+        renderDocs();
+        if (typeof renderJourney === 'function') renderJourney();
+      }
+
+      function markDocUpdatesSeen(docId) {
+        const list = getUnreadUpdatesForDoc(docId);
+        let changed = false;
+        for (const u of list) {
+          if (!seenUpdates.includes(u.id_update)) {
+            seenUpdates.push(u.id_update);
+            changed = true;
+          }
+        }
+        if (changed) saveSeenUpdates(true);
+        renderUpdatesUI();
+        renderDocs();
+        if (typeof renderJourney === 'function') renderJourney();
+        showToast('Novidades do caderno marcadas como vistas.');
+      }
+
+      function markAllUpdatesSeen() {
+        let changed = false;
+        for (const u of contentUpdates) {
+          if (u && u.id_update && !seenUpdates.includes(u.id_update)) {
+            seenUpdates.push(u.id_update);
+            changed = true;
+          }
+        }
+        if (changed) saveSeenUpdates(true);
+        renderUpdatesUI();
+        renderDocs();
+        if (typeof renderJourney === 'function') renderJourney();
+        showToast('Todas as atualizações foram marcadas como vistas.');
+      }
+
+      function renderUpdatesUI() {
+        const unread = getUnreadUpdates();
+        const navBadge = document.getElementById('hubUpdatesNavBadge');
+        if (navBadge) {
+          if (unread.length > 0) {
+            navBadge.textContent = String(unread.length);
+            navBadge.classList.remove('hidden');
+          } else {
+            navBadge.classList.add('hidden');
+          }
+        }
+        const banner = document.getElementById('updatesBanner');
+        const listEl = document.getElementById('updatesBannerList');
+        const titleEl = document.getElementById('updatesBannerTitle');
+        if (!banner || !listEl) return;
+        if (unread.length === 0) {
+          banner.classList.add('hidden');
+          return;
+        }
+        banner.classList.remove('hidden');
+        if (titleEl) {
+          titleEl.textContent = unread.length === 1
+            ? '1 atualização nova nos seus cadernos'
+            : unread.length + ' atualizações novas nos seus cadernos';
+        }
+        listEl.innerHTML = unread.map(u => {
+          const doc = DOCUMENTS.find(d => d.id === u.doc_id);
+          const docLabel = doc ? doc.title : u.doc_id;
+          const studied = !!docsDone[u.doc_id];
+          const safeSrc = (u.source_url && /^https?:\/\//i.test(u.source_url)) ? u.source_url : '';
+          return '<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-white border border-amber-200 rounded-xl p-3 text-xs">' +
+            '<div class="space-y-0.5">' +
+              '<div class="flex flex-wrap items-center gap-1.5">' +
+                '<span class="font-bold text-slate-900">' + docLabel + '</span>' +
+                (studied ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Já estudado</span>' : '') +
+                '<span class="text-[10px] text-slate-500">' + (u.date || '') + '</span>' +
+              '</div>' +
+              '<div class="text-slate-700 leading-snug">' + (u.summary || '') + '</div>' +
+            '</div>' +
+            '<div class="flex flex-wrap items-center gap-1.5 shrink-0">' +
+              (doc ? '<a href="' + doc.url + '" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-semibold">Abrir ↗</a>' : '') +
+              (safeSrc ? '<a href="' + safeSrc + '" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold">Fonte ↗</a>' : '') +
+              '<button type="button" data-seen-id="' + u.id_update + '" class="px-2.5 py-1 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold">Visto</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+        listEl.querySelectorAll('[data-seen-id]').forEach(btn => {
+          btn.addEventListener('click', () => markUpdateSeen(btn.dataset.seenId));
+        });
+      }
+
+      async function loadContentUpdatesFromSheets() {
+        try {
+          const res = await fetch(SHEETS_UPDATES_URL + '&_ts=' + Date.now(), { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const csvText = await res.text();
+          if (!csvText || csvText.trim().startsWith('<!DOCTYPE') || csvText.trim().startsWith('<html')) {
+            throw new Error('Sem acesso à aba Atualizacoes');
+          }
+          const rows = parseCSV(csvText);
+          if (rows.length >= 2) {
+            const headers = rows[0].map(h => h.trim().toLowerCase());
+            const items = [];
+            for (let i = 1; i < rows.length; i++) {
+              const r = rows[i];
+              if (!r || r.every(c => !c || !c.trim())) continue;
+              const obj = {};
+              headers.forEach((h, idx) => { obj[h] = (r[idx] || '').trim(); });
+              if (obj.id_update && obj.doc_id) items.push(obj);
+            }
+            contentUpdates = items.reverse();
+            try { localStorage.setItem(SHEETS_UPDATES_CACHE_KEY, JSON.stringify(contentUpdates)); } catch (e) {}
+          }
+        } catch (err) {
+          try {
+            const cached = JSON.parse(localStorage.getItem(SHEETS_UPDATES_CACHE_KEY) || '[]');
+            if (Array.isArray(cached)) contentUpdates = cached;
+          } catch (e2) {}
+        }
+        renderUpdatesUI();
+        renderDocs();
+        if (typeof renderJourney === 'function') renderJourney();
+      }
+
+      const btnMarkAllSeen = document.getElementById('btnMarkAllUpdatesSeen');
+      if (btnMarkAllSeen) btnMarkAllSeen.addEventListener('click', markAllUpdatesSeen);
+
+      loadSeenUpdates();
+      loadContentUpdatesFromSheets();
+
       loadExtraCardsFromSheets(false);
 
       initFirebaseIfConfigured();
