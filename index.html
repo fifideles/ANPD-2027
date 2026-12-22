@@ -157,9 +157,11 @@
       border-radius: 4px;
       font-weight: 700;
     }
-    .nav-tab.active {
-      background: #1e3a8a;
-      color: #ffffff;
+    .nav-tab.active,
+    .nav-tab.active:hover,
+    .nav-tab.active:focus {
+      background: #1e3a8a !important;
+      color: #ffffff !important;
       box-shadow: 0 1px 3px rgba(30, 58, 138, 0.25);
     }
     .deck-pill.active {
@@ -447,12 +449,17 @@
                 <option value="0.95">95%</option>
               </select>
             </label>
+            <button id="btnSyncSheets" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800" title="Buscar novos flashcards do Google Sheets">↻ Atualizar do Sheets</button>
             <button id="btnShuffle" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700">Embaralhar</button>
             <button id="btnExportAnki" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700">Exportar Anki (.tsv)</button>
             <button id="btnResetProgress" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700">Zerar progresso</button>
           </div>
         </div>
         <div id="deckSelector" class="flex flex-wrap gap-2"></div>
+        <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+          <span id="sheetsSyncStatus">📊 Planilha de flashcards extras conectada · carregando...</span>
+          <a href="https://docs.google.com/spreadsheets/d/1D2rFHv6g7vf9O_d8asIKo_k784vtuxdEJwkFgtiTFQk/edit" target="_blank" rel="noopener" class="font-semibold text-blue-700 hover:underline">Abrir planilha no Google Sheets ↗</a>
+        </div>
       </div>
 
       <!-- Flashcard Arena -->
@@ -3150,6 +3157,166 @@
           showToast('Desconectado da nuvem (modo local mantido).');
         } catch (err) {}
       });
+
+
+      // ---------- GOOGLE SHEETS: FLASHCARDS EXTRAS DINÂMICOS ----------
+      const SHEETS_EXTRAS_URL = 'https://docs.google.com/spreadsheets/d/1D2rFHv6g7vf9O_d8asIKo_k784vtuxdEJwkFgtiTFQk/gviz/tq?tqx=out:csv&sheet=Flashcards';
+      const SHEETS_CACHE_KEY = 'anpd2027_sheets_extra_cards_v1';
+
+      function parseCSV(text) {
+        const rows = [];
+        let row = [];
+        let field = '';
+        let inQuotes = false;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          const next = text[i + 1];
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              field += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              field += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ',') {
+              row.push(field);
+              field = '';
+            } else if (ch === '\r' && next === '\n') {
+              row.push(field);
+              rows.push(row);
+              row = [];
+              field = '';
+              i++;
+            } else if (ch === '\n' || ch === '\r') {
+              row.push(field);
+              rows.push(row);
+              row = [];
+              field = '';
+            } else {
+              field += ch;
+            }
+          }
+        }
+        if (field.length > 0 || row.length > 0) {
+          row.push(field);
+          rows.push(row);
+        }
+        return rows;
+      }
+
+      function normalizeExtraCard(obj) {
+        const id = (obj.id || '').trim();
+        const frontRaw = (obj.front || '').trim();
+        const answer = (obj.answer || '').trim();
+        if (!id || !frontRaw || !answer) return null;
+        const deck = (obj.deck || 'c01').trim() || 'c01';
+        const frontFormatted = frontRaw.replace(/\[\s*\.\.\.\s*\]/g, '<span class="cloze-blank">[ ... ]</span>');
+        let explanation = (obj.explanation || '').trim();
+        const srcUrl = (obj.source_url || '').trim();
+        if (srcUrl && /^https?:\/\//i.test(srcUrl) && !explanation.includes(srcUrl)) {
+          explanation += (explanation ? ' ' : '') + '<a href="' + srcUrl.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener" class="underline font-semibold">Fonte oficial ↗</a>';
+        }
+        return {
+          id,
+          deck,
+          type: (obj.type || 'Pergunta Direta').trim(),
+          law: (obj.law || '').trim(),
+          hint: (obj.hint || '').trim(),
+          front: frontFormatted,
+          answer,
+          explanation,
+          trap: (obj.trap || '').trim(),
+          _fromSheets: true
+        };
+      }
+
+      function mergeExtraCards(cards) {
+        const existingIds = new Set(FLASHCARDS.map(c => c.id));
+        let added = 0;
+        let updated = 0;
+        for (const c of cards) {
+          if (!c || !c.id) continue;
+          if (!existingIds.has(c.id)) {
+            FLASHCARDS.push(c);
+            existingIds.add(c.id);
+            added++;
+          } else {
+            const idx = FLASHCARDS.findIndex(x => x.id === c.id);
+            if (idx !== -1 && FLASHCARDS[idx]._fromSheets) {
+              FLASHCARDS[idx] = c;
+              updated++;
+            }
+          }
+        }
+        return { added, updated, totalExtra: FLASHCARDS.filter(c => c._fromSheets).length };
+      }
+
+      function updateSheetsStatus(msg, isError) {
+        const el = document.getElementById('sheetsSyncStatus');
+        if (!el) return;
+        el.textContent = msg;
+        el.className = isError ? 'text-amber-700 font-medium' : 'text-emerald-700 font-medium';
+      }
+
+      async function loadExtraCardsFromSheets(showFeedback) {
+        try {
+          const url = SHEETS_EXTRAS_URL + '&_ts=' + Date.now();
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const csvText = await res.text();
+          if (!csvText || csvText.trim().startsWith('<!DOCTYPE') || csvText.trim().startsWith('<html')) {
+            throw new Error('Planilha ainda não está pública para leitura');
+          }
+          const rows = parseCSV(csvText);
+          if (rows.length < 2) {
+            updateSheetsStatus('📊 Planilha conectada · 0 cards extras encontrados', false);
+            return;
+          }
+          const headers = rows[0].map(h => h.trim().toLowerCase());
+          const parsedCards = [];
+          for (let i = 1; i < rows.length; i++) {
+            const r = rows[i];
+            if (!r || r.every(cell => !cell || !cell.trim())) continue;
+            const obj = {};
+            headers.forEach((h, idx) => { obj[h] = (r[idx] || ''); });
+            const card = normalizeExtraCard(obj);
+            if (card) parsedCards.push(card);
+          }
+          try { localStorage.setItem(SHEETS_CACHE_KEY, JSON.stringify(parsedCards)); } catch (e) {}
+          const stats = mergeExtraCards(parsedCards);
+          if (typeof updateKPIs === 'function') updateKPIs();
+          if (typeof renderDeckSelector === 'function') renderDeckSelector();
+          if (activeTab === 'flashcards' && typeof renderCard === 'function') renderCard();
+          updateSheetsStatus('📊 Google Sheets sincronizado · ' + stats.totalExtra + ' cards extras ativos (' + FLASHCARDS.length + ' no total)', false);
+          if (showFeedback) {
+            showToast('Sheets atualizado! ' + stats.totalExtra + ' cards extras carregados.');
+          }
+        } catch (err) {
+          // Fallback para cache local se offline ou planilha privada
+          try {
+            const cached = JSON.parse(localStorage.getItem(SHEETS_CACHE_KEY) || '[]');
+            if (Array.isArray(cached) && cached.length > 0) {
+              const stats = mergeExtraCards(cached);
+              if (typeof updateKPIs === 'function') updateKPIs();
+              if (typeof renderDeckSelector === 'function') renderDeckSelector();
+              updateSheetsStatus('📊 Offline/cache · ' + stats.totalExtra + ' cards extras em cache', true);
+              if (showFeedback) showToast('Usando cache local. Verifique o compartilhamento público da planilha.');
+              return;
+            }
+          } catch (e2) {}
+          updateSheetsStatus('⚠️ Ative "Qualquer pessoa com o link (Leitor)" na planilha para carregar os cards extras.', true);
+          if (showFeedback) showToast('Compartilhe a planilha como Leitor para sincronizar.');
+        }
+      }
+
+      const btnSyncSheets = document.getElementById('btnSyncSheets');
+      if (btnSyncSheets) btnSyncSheets.addEventListener('click', () => loadExtraCardsFromSheets(true));
+      loadExtraCardsFromSheets(false);
 
       initFirebaseIfConfigured();
 
