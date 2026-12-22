@@ -367,6 +367,9 @@
         <button type="button" data-tab="strategy" class="nav-tab text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg transition whitespace-nowrap text-slate-700 hover:bg-slate-100">
           Técnicas de Alto Nível
         </button>
+        <button type="button" data-tab="collab" class="nav-tab text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg transition whitespace-nowrap text-slate-700 hover:bg-slate-100">
+          Colaborar (Inbox)
+        </button>
       </div>
     </nav>
   </header>
@@ -893,6 +896,65 @@
             <li><strong>Após ler um Caderno:</strong> filtre o deck daquele caderno e faça 1 rodada completa marcando honestamente 1–4.</li>
             <li><strong>No mobile (opcional):</strong> clique em <em>Exportar Anki (.tsv)</em> e importe no AnkiDroid/AnkiMobile para revisar no trajeto.</li>
           </ol>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- TAB 7: COLABORAR (REPERTÓRIO COLABORATIVO / INBOX) -->
+    <section id="tab-collab" class="tab-panel hidden fade-in space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div class="space-y-1">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Curadoria do Grupo</span>
+            <h2 class="text-xl font-extrabold text-slate-900">Repertório Colaborativo (Inbox)</h2>
+            <p class="text-sm text-slate-600 max-w-2xl">
+              Espaço para o grupo compartilhar PDFs, resumos, julgados do STF/STJ, leis e vídeos úteis para o concurso da ANPD (Cargo 2 — Direito). Tudo passa por curadoria diária antes de entrar nos cadernos.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2.5 shrink-0">
+            <a href="https://drive.google.com/drive/folders/1coOYuLaPXLUbM0_4M9U-yuCUFOIGaRNv" target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm transition">
+              📁 Abrir Pasta no Drive ↗
+            </a>
+            <a href="https://docs.google.com/spreadsheets/d/1D2rFHv6g7vf9O_d8asIKo_k784vtuxdEJwkFgtiTFQk/edit" target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl border border-blue-300 bg-blue-50 hover:bg-blue-100 text-blue-800 transition">
+              📊 Abrir Aba Inbox (Links) ↗
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-2">
+          <div class="text-xs font-extrabold text-emerald-700 uppercase tracking-wide">Passo 1 · PDFs e Arquivos</div>
+          <h3 class="text-sm font-bold text-slate-900">Suba na pasta do Drive</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Se tiver um PDF, resumo ou material aberto, coloque direto na pasta colaborativa com um nome claro (ex.: <em>STF-Info-1238-Resumo.pdf</em>).
+          </p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-2">
+          <div class="text-xs font-extrabold text-blue-700 uppercase tracking-wide">Passo 2 · Links e Vídeos</div>
+          <h3 class="text-sm font-bold text-slate-900">Registre na aba Inbox</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Para links do Planalto, ANPD, Dizer o Direito ou aulas no YouTube, adicione uma linha na aba <strong>Inbox</strong> com status <strong>Pendente</strong>.
+          </p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-2">
+          <div class="text-xs font-extrabold text-indigo-700 uppercase tracking-wide">Passo 3 · Atualização Automática</div>
+          <h3 class="text-sm font-bold text-slate-900">Receba o alerta ● Novo</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            O material aprovado entra nos cadernos e flashcards extras, e o app exibe o selo <strong>● Novo</strong> para quem já tiver estudado aquele tópico.
+          </p>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        <div class="space-y-1.5">
+          <div class="font-bold text-emerald-800">✓ Prioridade (entra rápido)</div>
+          <p class="text-slate-600 leading-relaxed">LGPD e resoluções da ANPD, Lei nº 15.352/2026, ECA Digital (Lei 15.211/2025), Marco Civil da Internet, Decretos 12.975 e 12.976/2026, Constitucional, Administrativo, LAI, Improbidade e julgados recentes do STF/STJ.</p>
+        </div>
+        <div class="space-y-1.5">
+          <div class="font-bold text-rose-800">✕ Fora do edital (não enviar)</div>
+          <p class="text-slate-600 leading-relaxed">Materiais com login/paywall fechado, links sem fonte oficial ou temas fora do Edital nº 1/2026 (como Resolução CD/ANPD nº 32/2026, Lei nº 13.460/2017 e ISO/IEC 29151).</p>
         </div>
       </div>
     </section>
