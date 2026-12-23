@@ -213,6 +213,38 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <!-- Cal-Heatmap CSS (Upgrade #4: Heatmap estilo GitHub) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cal-heatmap@4.2.4/cal-heatmap.css" />
+  <style>
+    /* Mindmaps (Markmap) */
+    #markmapSvg { width: 100%; height: 500px; display: block; background: #ffffff; border-radius: 0.75rem; }
+    @media (max-width: 640px) { #markmapSvg { height: 400px; } }
+    #markmapSvg text { font-family: var(--font-sans); }
+    .mm-toolbar { display: none; }
+    /* Cal-Heatmap responsive tweaks */
+    #calHeatmapContainer { overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch; }
+    .hm-fallback-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 13px); gap: 3px; width: max-content; }
+    .hm-cell { width: 13px; height: 13px; border-radius: 3px; background: #e2e8f0; transition: transform .12s; }
+    .hm-cell:hover { transform: scale(1.25); outline: 1px solid #334155; }
+    .hm-l1 { background: #bbf7d0; }
+    .hm-l2 { background: #4ade80; }
+    .hm-l3 { background: #16a34a; }
+    .hm-l4 { background: #14532d; }
+  </style>
+  <!-- D3 + Cal-Heatmap + Markmap + ts-fsrs (lazy-safe CDN loaders) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/cal-heatmap@4.2.4/cal-heatmap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/markmap-lib@0.17.2/dist/browser/index.iife.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/markmap-view@0.17.2/dist/browser/index.js"></script>
+  <script type="module">
+    try {
+      const mod = await import('https://cdn.jsdelivr.net/npm/ts-fsrs@5.2.3/+esm');
+      window.TS_FSRS = mod;
+      window.dispatchEvent(new CustomEvent('tsfsrs-ready'));
+    } catch (e) {
+      console.warn('ts-fsrs CDN indisponível; usando motor FSRS interno.', e);
+    }
+  </script>
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- PERFIL / LOGIN ESTILO STREAMING -->
@@ -357,6 +389,9 @@
         </button>
         <button type="button" data-tab="flashcards" class="nav-tab text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg transition whitespace-nowrap text-slate-700 hover:bg-slate-100">
           Flashcards Interativos
+        </button>
+        <button type="button" data-tab="mindmaps" class="nav-tab text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg transition whitespace-nowrap text-slate-700 hover:bg-slate-100">
+          Mapas Mentais
         </button>
         <button type="button" data-tab="timer" class="nav-tab text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg transition whitespace-nowrap text-slate-700 hover:bg-slate-100">
           Cronômetro (Pomodoro / 5h)
@@ -520,10 +555,100 @@
         </button>
       </div>
 
+      <!-- Cal-Heatmap: Mapa de Constância estilo GitHub -->
+      <div id="jHeatmapCard" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <span>Mapa de Constância</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Cal-Heatmap</span>
+            </h3>
+            <p class="text-xs text-slate-500">Cada flashcard revisado (+1), bloco marcado (+2) e dia concluído (+5) acende seu calendário até 18/04/2027.</p>
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            <div class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200">
+              <span class="text-slate-500">Atividades:</span> <strong id="hmTotalCount" class="text-slate-900">0</strong>
+            </div>
+            <div class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200">
+              <span class="text-slate-500">Dias ativos:</span> <strong id="hmActiveDays" class="text-emerald-700">0</strong>
+            </div>
+          </div>
+        </div>
+        <div id="calHeatmapContainer" class="pt-1"></div>
+        <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+          <span id="hmEngineNote">Histórico salvo localmente e sincronizado na nuvem (Firebase).</span>
+          <div class="flex items-center gap-1">
+            <span>Menos</span>
+            <span class="hm-cell inline-block"></span>
+            <span class="hm-cell hm-l1 inline-block"></span>
+            <span class="hm-cell hm-l2 inline-block"></span>
+            <span class="hm-cell hm-l3 inline-block"></span>
+            <span class="hm-cell hm-l4 inline-block"></span>
+            <span>Mais</span>
+          </div>
+        </div>
+      </div>
+
       <!-- Upcoming Cycle Preview -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
         <h3 class="text-sm font-bold text-slate-900">Próximas etapas do seu ciclo</h3>
         <div id="jUpcomingList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+      </div>
+    </section>
+
+        <!-- TAB: MAPAS MENTAIS (Markmap) -->
+    <section id="tab-mindmaps" class="tab-panel hidden fade-in space-y-5">
+      <div class="bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white rounded-2xl p-6 shadow-md">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider bg-blue-500/20 text-blue-200 border border-blue-400/30 px-2.5 py-0.5 rounded-full">
+              Markmap · Interativo
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Mapas Mentais da Legislação</h2>
+            <p class="text-xs sm:text-sm text-slate-300 max-w-2xl">
+              Clique nos círculos para expandir ou recolher ramos, dê zoom com o scroll/pinça e edite qualquer esboço em Markdown para gerar seu próprio mapa na hora.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnMmZoomIn" type="button" class="text-xs font-semibold px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 transition">+ Zoom</button>
+            <button id="btnMmZoomOut" type="button" class="text-xs font-semibold px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 transition">− Zoom</button>
+            <button id="btnMmFit" type="button" class="text-xs font-semibold px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 transition">Ajustar tela</button>
+            <button id="btnMmExportSvg" type="button" class="text-xs font-bold px-3 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">Exportar SVG</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Preset Selector Pills -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+        <div class="text-xs font-bold text-slate-700 uppercase tracking-wide">Escolha um mapa pronto do Edital nº 1/2026</div>
+        <div id="mmPresetPills" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Interactive Canvas -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-4 space-y-2">
+        <div class="flex items-center justify-between px-1">
+          <div id="mmActiveTitle" class="text-sm font-bold text-slate-900">Carregando mapa…</div>
+          <div id="mmStatusLabel" class="text-[11px] font-medium text-slate-500">Toque nos nós para recolher/expandir</div>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 overflow-hidden relative">
+          <svg id="markmapSvg"></svg>
+          <div id="mmFallbackView" class="hidden p-5 text-xs text-slate-700 leading-relaxed max-h-[460px] overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- Custom Markdown Editor -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Editor Markdown ao vivo</h3>
+            <p class="text-xs text-slate-500">Cole ou altere tópicos usando <code>#</code>, <code>##</code> e <code>-</code> e clique em Renderizar Mapa.</p>
+          </div>
+          <div class="flex gap-2">
+            <button id="btnMmResetPreset" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50">Restaurar modelo</button>
+            <button id="btnMmRenderCustom" type="button" class="text-xs font-bold px-3.5 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white">Renderizar Mapa</button>
+          </div>
+        </div>
+        <textarea id="mmMarkdownInput" rows="8" class="w-full font-mono text-xs p-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-slate-50 text-slate-800" placeholder="# Título do Mapa&#10;## Tópico 1&#10;- Ponto A&#10;- Ponto B"></textarea>
       </div>
     </section>
 
@@ -699,22 +824,23 @@
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
             <button type="button" data-rate="again" class="rate-btn rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-800 py-2.5 px-3 transition">
               <div class="text-xs font-bold">1 · Errei</div>
-              <div class="text-[11px] opacity-80">Rever agora</div>
+              <div id="rateSubAgain" class="text-[11px] opacity-80">Rever agora</div>
             </button>
             <button type="button" data-rate="hard" class="rate-btn rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 py-2.5 px-3 transition">
               <div class="text-xs font-bold">2 · Difícil</div>
-              <div class="text-[11px] opacity-80">Em 1 dia</div>
+              <div id="rateSubHard" class="text-[11px] opacity-80">Calculando…</div>
             </button>
             <button type="button" data-rate="good" class="rate-btn rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-800 py-2.5 px-3 transition">
               <div class="text-xs font-bold">3 · Bom</div>
-              <div class="text-[11px] opacity-80">Em 3 dias</div>
+              <div id="rateSubGood" class="text-[11px] opacity-80">Calculando…</div>
             </button>
             <button type="button" data-rate="easy" class="rate-btn rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 py-2.5 px-3 transition">
               <div class="text-xs font-bold">4 · Fácil</div>
-              <div class="text-[11px] opacity-80">Em 7+ dias</div>
+              <div id="rateSubEasy" class="text-[11px] opacity-80">Calculando…</div>
             </button>
           </div>
           <p class="text-center text-[11px] text-slate-400">Atalhos: <kbd class="px-1 bg-slate-100 border border-slate-300 rounded">Espaço</kbd> virar · <kbd class="px-1 bg-slate-100 border border-slate-300 rounded">1</kbd>–<kbd class="px-1 bg-slate-100 border border-slate-300 rounded">4</kbd> classificar · <kbd class="px-1 bg-slate-100 border border-slate-300 rounded">←</kbd>/<kbd class="px-1 bg-slate-100 border border-slate-300 rounded">→</kbd> navegar</p>
+          <div class="text-center"><span id="fsrsEngineBadge" class="inline-flex items-center gap-1.5 text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">⚡ Motor FSRS (DSR) ativo · Previsão dinâmica</span></div>
         </div>
       </div>
     </section>
@@ -2423,6 +2549,9 @@
           renderDeckSelector();
           renderCard();
         }
+        if (tabId === 'mindmaps' && typeof renderMarkmapIfNeeded === 'function') {
+          renderMarkmapIfNeeded();
+        }
         if (tabId === 'lab') {
           updateEV();
           renderSimulators();
@@ -2663,6 +2792,7 @@
         } else {
           trapEl.textContent = card.trap ? `⚠️ ${card.trap}` : '';
         }
+        if (typeof updateFsrsButtonPreviews === 'function') updateFsrsButtonPreviews(card);
       }
 
       function flipCard() {
@@ -2676,62 +2806,200 @@
         return el ? parseFloat(el.value) || 0.90 : 0.90;
       }
 
-      // Motor FSRS-Lite (Modelo DSR: Difficulty, Stability, Retrievability)
-      // Evita ease-hell através de mean reversion em D e calcula intervalo via lei de potência.
+      // ---------- MOTOR ts-fsrs (Upgrade #1) + FALLBACK FSRS DSR ----------
+      function getTsFsrsInstance() {
+        if (!window.TS_FSRS || !window.TS_FSRS.fsrs) return null;
+        try {
+          const R_target = getTargetRetention();
+          const params = window.TS_FSRS.generatorParameters({
+            request_retention: R_target,
+            enable_fuzz: false
+          });
+          return window.TS_FSRS.fsrs(params);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function toTsFsrsCard(prev) {
+        const now = new Date();
+        if (window.TS_FSRS && window.TS_FSRS.createEmptyCard && (!prev || !prev.reps)) {
+          return window.TS_FSRS.createEmptyCard(now);
+        }
+        const dueDate = prev && prev.due ? new Date(prev.due) : now;
+        const lastRev = prev && prev.last_review ? new Date(prev.last_review) : undefined;
+        let state = 0; // New
+        if (prev && prev.reps > 0) {
+          state = prev.status === 'mastered' ? 2 : 1; // Review vs Learning
+        }
+        return {
+          due: dueDate,
+          stability: typeof prev?.stability === 'number' ? Math.max(0.1, prev.stability) : 0,
+          difficulty: typeof prev?.difficulty === 'number' ? Math.max(1, Math.min(10, prev.difficulty)) : 5,
+          elapsed_days: typeof prev?.elapsed_days === 'number' ? prev.elapsed_days : 0,
+          scheduled_days: typeof prev?.interval === 'number' ? prev.interval : 0,
+          reps: prev?.reps || 0,
+          lapses: prev?.lapses || 0,
+          state: typeof prev?.fsrs_state === 'number' ? prev.fsrs_state : state,
+          last_review: lastRev
+        };
+      }
+
+      function formatIntervalShort(days, isAgain) {
+        if (isAgain || days <= 0) return 'Rever agora';
+        if (days === 1) return 'Em 1 dia';
+        if (days < 30) return `Em ${days} dias`;
+        if (days < 365) {
+          const m = Math.round(days / 30 * 10) / 10;
+          return `Em ~${m} ${m === 1 ? 'mês' : 'meses'}`;
+        }
+        return `Em ${(days / 365).toFixed(1)} anos`;
+      }
+
+      function previewCardOutcome(prev, ratingKey) {
+        const R_target = getTargetRetention();
+        const engine = getTsFsrsInstance();
+        const now = new Date();
+        if (engine && window.TS_FSRS && window.TS_FSRS.Rating) {
+          try {
+            const cardObj = toTsFsrsCard(prev);
+            const rMap = {
+              again: window.TS_FSRS.Rating.Again,
+              hard: window.TS_FSRS.Rating.Hard,
+              good: window.TS_FSRS.Rating.Good,
+              easy: window.TS_FSRS.Rating.Easy
+            };
+            const scheduling = engine.repeat(cardObj, now);
+            const item = scheduling[rMap[ratingKey]];
+            if (item && item.card) {
+              const c = item.card;
+              const diffDays = ratingKey === 'again'
+                ? 0
+                : Math.max(1, Math.round((c.due.getTime() - now.getTime()) / (24 * 60 * 60 * 1000)));
+              return {
+                engine: 'ts-fsrs',
+                interval: diffDays,
+                due: ratingKey === 'again' ? Date.now() : c.due.getTime(),
+                reps: ratingKey === 'again' ? 0 : c.reps,
+                lapses: c.lapses || 0,
+                difficulty: c.difficulty,
+                stability: c.stability,
+                elapsed_days: c.elapsed_days || 0,
+                fsrs_state: c.state,
+                last_review: now.toISOString(),
+                status: diffDays >= 6 ? 'mastered' : 'learning'
+              };
+            }
+          } catch (e) {
+            // fallback abaixo
+          }
+        }
+        // Fallback FSRS DSR determinístico (offline/sem CDN)
+        const dayMs = 24 * 60 * 60 * 1000;
+        let D = typeof prev?.difficulty === 'number' ? prev.difficulty : 5.0;
+        let S = typeof prev?.stability === 'number' ? prev.stability : 0.5;
+        let reps = (prev?.reps || 0) + 1;
+        let lapses = prev?.lapses || 0;
+        const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+        if (ratingKey === 'again') {
+          D = clamp(D + 0.8, 1, 10);
+          S = Math.max(0.4, S * 0.45);
+          lapses += 1;
+          return {
+            engine: 'fsrs-local',
+            interval: 0,
+            due: Date.now(),
+            reps: 0,
+            lapses,
+            difficulty: D,
+            stability: S,
+            elapsed_days: 0,
+            fsrs_state: 3,
+            last_review: now.toISOString(),
+            status: 'learning'
+          };
+        } else if (ratingKey === 'hard') {
+          D = clamp(D + 0.3, 1, 10);
+          S = Math.max(1.0, S * 1.35);
+        } else if (ratingKey === 'good') {
+          D = clamp(D + 0.1 * (5.0 - D), 1, 10);
+          S = (!prev || !prev.reps) ? 3.0 : Math.max(2.0, S * (1.9 + (11 - D) * 0.10));
+        } else if (ratingKey === 'easy') {
+          D = clamp(D - 0.55 + 0.08 * (5.0 - D), 1, 10);
+          S = (!prev || !prev.reps) ? 7.0 : Math.max(5.0, S * (2.6 + (11 - D) * 0.15));
+        }
+        const interval = Math.max(1, Math.round(9 * S * ((1 / R_target) - 1)));
+        return {
+          engine: 'fsrs-local',
+          interval,
+          due: Date.now() + interval * dayMs,
+          reps,
+          lapses,
+          difficulty: D,
+          stability: S,
+          elapsed_days: interval,
+          fsrs_state: interval >= 6 ? 2 : 1,
+          last_review: now.toISOString(),
+          status: interval >= 6 ? 'mastered' : 'learning'
+        };
+      }
+
+      function updateFsrsButtonPreviews(card) {
+        const prev = card ? cardProgress[card.id] : null;
+        const mapIds = [
+          ['again', 'rateSubAgain'],
+          ['hard', 'rateSubHard'],
+          ['good', 'rateSubGood'],
+          ['easy', 'rateSubEasy']
+        ];
+        let activeEngine = 'fsrs-local';
+        mapIds.forEach(([key, elId]) => {
+          const el = document.getElementById(elId);
+          if (!el) return;
+          const out = previewCardOutcome(prev, key);
+          activeEngine = out.engine;
+          el.textContent = formatIntervalShort(out.interval, key === 'again');
+        });
+        const badge = document.getElementById('fsrsEngineBadge');
+        if (badge) {
+          badge.textContent = activeEngine === 'ts-fsrs'
+            ? '⚡ Motor ts-fsrs v5 ativo · Previsão dinâmica (DSR)'
+            : '⚡ Motor FSRS (DSR) offline ativo · Previsão dinâmica';
+        }
+      }
+
+      window.addEventListener('tsfsrs-ready', () => {
+        if (typeof currentQueue !== 'undefined' && currentQueue.length) {
+          updateFsrsButtonPreviews(currentQueue[currentIndex]);
+        }
+      });
+
       function rateCard(rating) {
         if (!currentQueue.length) return;
         const card = currentQueue[currentIndex];
-        const prev = cardProgress[card.id] || { interval: 0, reps: 0, status: 'new', difficulty: 5.0, stability: 0.5, due: Date.now() };
-        const dayMs = 24 * 60 * 60 * 1000;
-        const R_target = getTargetRetention();
-
-        let D = typeof prev.difficulty === 'number' ? prev.difficulty : 5.0;
-        let S = typeof prev.stability === 'number' ? prev.stability : 0.5;
-        let reps = (prev.reps || 0) + 1;
-
-        // Mean reversion leve em direção a D=5.0 para impedir ease hell
-        const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+        const prev = cardProgress[card.id] || { interval: 0, reps: 0, status: 'new', difficulty: 5.0, stability: 0.5, due: Date.now(), lapses: 0 };
+        const result = previewCardOutcome(prev, rating);
 
         if (rating === 'again') {
-          D = clamp(D + 0.8, 1, 10);
-          S = Math.max(0.4, S * 0.45);
-          reps = 0;
           const copy = currentQueue[currentIndex];
           currentQueue.splice(currentIndex, 1);
           const insertPos = Math.min(currentQueue.length, currentIndex + 3);
           currentQueue.splice(insertPos, 0, copy);
-          cardProgress[card.id] = { interval: 0, due: Date.now(), reps: 0, status: 'learning', difficulty: D, stability: S };
+          cardProgress[card.id] = result;
           saveCards();
+          if (typeof recordStudyActivity === 'function') recordStudyActivity(1);
           sessionReviewed++;
           updateKPIs();
           renderDeckSelector();
           renderCard();
-          showToast(`Errei (D=${D.toFixed(1)}, S=${S.toFixed(1)}d): voltará nesta sessão.`);
+          showToast(`Errei (D=${result.difficulty.toFixed(1)}, S=${result.stability.toFixed(1)}d): voltará nesta sessão.`);
           return;
-        } else if (rating === 'hard') {
-          D = clamp(D + 0.3, 1, 10);
-          S = Math.max(1.0, S * 1.35);
-        } else if (rating === 'good') {
-          D = clamp(D + 0.1 * (5.0 - D), 1, 10); // mean reversion
-          S = prev.reps === 0 ? 3.0 : Math.max(2.0, S * (1.9 + (11 - D) * 0.10));
-        } else if (rating === 'easy') {
-          D = clamp(D - 0.55 + 0.08 * (5.0 - D), 1, 10);
-          S = prev.reps === 0 ? 7.0 : Math.max(5.0, S * (2.6 + (11 - D) * 0.15));
         }
 
-        // Lei de potência FSRS: t = 9 * S * (1/R_target - 1)
-        const interval = Math.max(1, Math.round(9 * S * ((1 / R_target) - 1)));
-        const status = interval >= 6 ? 'mastered' : 'learning';
-
-        cardProgress[card.id] = {
-          interval,
-          due: Date.now() + interval * dayMs,
-          reps,
-          status,
-          difficulty: D,
-          stability: S
-        };
+        cardProgress[card.id] = result;
         saveCards();
+        if (typeof recordStudyActivity === 'function') recordStudyActivity(1);
         sessionReviewed++;
         updateKPIs();
 
@@ -2743,7 +3011,8 @@
         }
         renderDeckSelector();
         renderCard();
-        showToast(`FSRS-Lite: próximo em ${interval} dia${interval === 1 ? '' : 's'} (S=${S.toFixed(1)}d · D=${D.toFixed(1)}).`);
+        const tag = result.engine === 'ts-fsrs' ? 'ts-fsrs' : 'FSRS';
+        showToast(`${tag}: próximo em ${result.interval} dia${result.interval === 1 ? '' : 's'} (S=${result.stability.toFixed(1)}d · D=${result.difficulty.toFixed(1)}).`);
       }
 
       function shuffleQueue() {
@@ -3602,7 +3871,8 @@
           streak: 0,
           lastCompletedDate: '',
           checkedDate: '',
-          checkedBlocks: {}
+          checkedBlocks: {},
+          activityLog: {}
         };
       }
 
@@ -3629,6 +3899,9 @@
             }
             if (!journeyState.checkedBlocks || typeof journeyState.checkedBlocks !== 'object') {
               journeyState.checkedBlocks = {};
+            }
+            if (!journeyState.activityLog || typeof journeyState.activityLog !== 'object') {
+              journeyState.activityLog = {};
             }
           } else {
             journeyState = def;
@@ -4016,17 +4289,375 @@
           journeyState.lastCompletedDate = today;
           journeyState.completedSessions = (journeyState.completedSessions || 0) + 1;
         }
+        if (typeof recordStudyActivity === 'function') recordStudyActivity(5);
         journeyState.currentStepIndex += 1;
         journeyState.checkedBlocks = {};
         journeyState.checkedDate = today;
         journeyState.todayMinutesOverride = null;
         saveJourneyState(true);
         renderJourney();
+        renderStudyHeatmap();
         showToast('Dia concluído! Sequência atual: ' + journeyState.streak + (journeyState.streak === 1 ? ' dia.' : ' dias.'));
+      });
+
+      // ---------- UPGRADE #4: CAL-HEATMAP & ACTIVITY LOG ----------
+      let calHeatmapInstance = null;
+
+      function recordStudyActivity(points) {
+        if (!journeyState) return;
+        if (!journeyState.activityLog || typeof journeyState.activityLog !== 'object') {
+          journeyState.activityLog = {};
+        }
+        const iso = getTodayISO();
+        journeyState.activityLog[iso] = (Number(journeyState.activityLog[iso]) || 0) + (Number(points) || 1);
+        saveJourneyState(true);
+        if (typeof renderStudyHeatmap === 'function' && activeTab === 'journey') {
+          renderStudyHeatmap();
+        }
+      }
+
+      function renderStudyHeatmapFallback(container, log) {
+        const weeks = 18;
+        const totalDays = weeks * 7;
+        const today = new Date();
+        today.setHours(12, 0, 0, 0);
+        // Alinhar ao domingo
+        const start = new Date(today);
+        start.setDate(today.getDate() - totalDays + 1 + (6 - today.getDay()));
+        const pad = n => String(n).padStart(2, '0');
+        let cellsHtml = '';
+        for (let i = 0; i < totalDays; i++) {
+          const d = new Date(start);
+          d.setDate(start.getDate() + i);
+          const iso = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+          const val = Number(log[iso]) || 0;
+          const cls = val >= 10 ? 'hm-l4' : val >= 6 ? 'hm-l3' : val >= 3 ? 'hm-l2' : val >= 1 ? 'hm-l1' : '';
+          cellsHtml += `<div class="hm-cell ${cls}" title="${iso}: ${val} atividade(s)"></div>`;
+        }
+        container.innerHTML = `<div class="hm-fallback-grid">${cellsHtml}</div>`;
+      }
+
+      function renderStudyHeatmap() {
+        const container = document.getElementById('calHeatmapContainer');
+        if (!container) return;
+        const log = (journeyState && journeyState.activityLog && typeof journeyState.activityLog === 'object')
+          ? journeyState.activityLog
+          : {};
+        const entries = Object.entries(log).filter(([, v]) => Number(v) > 0);
+        const total = entries.reduce((acc, [, v]) => acc + Number(v), 0);
+        const totalEl = document.getElementById('hmTotalCount');
+        const daysEl = document.getElementById('hmActiveDays');
+        if (totalEl) totalEl.textContent = String(total);
+        if (daysEl) daysEl.textContent = String(entries.length);
+
+        const dataArr = entries.map(([date, value]) => ({ date, value: Number(value) }));
+
+        if (typeof window.CalHeatmap === 'function' && typeof window.d3 !== 'undefined') {
+          try {
+            if (calHeatmapInstance && typeof calHeatmapInstance.destroy === 'function') {
+              calHeatmapInstance.destroy();
+              calHeatmapInstance = null;
+            }
+            container.innerHTML = '';
+            const start = new Date();
+            start.setMonth(start.getMonth() - 3);
+            start.setDate(1);
+            calHeatmapInstance = new window.CalHeatmap();
+            calHeatmapInstance.paint({
+              itemSelector: '#calHeatmapContainer',
+              domain: { type: 'month', gutter: 6, label: { text: 'MMM', position: 'top' } },
+              subDomain: { type: 'day', width: 13, height: 13, radius: 3, gutter: 3 },
+              range: 5,
+              date: { start, locale: 'pt-br' },
+              data: { source: dataArr, x: 'date', y: 'value', defaultValue: 0 },
+              scale: {
+                color: {
+                  type: 'threshold',
+                  range: ['#e2e8f0', '#bbf7d0', '#4ade80', '#16a34a', '#14532d'],
+                  domain: [1, 3, 6, 10]
+                }
+              }
+            });
+            const noteEl = document.getElementById('hmEngineNote');
+            if (noteEl) noteEl.textContent = 'Cal-Heatmap v4 ativo · Sincronizado com Firebase.';
+            return;
+          } catch (e) {
+            console.warn('Cal-Heatmap falhou, usando grade nativa:', e);
+          }
+        }
+        renderStudyHeatmapFallback(container, log);
+        const noteEl = document.getElementById('hmEngineNote');
+        if (noteEl) noteEl.textContent = 'Grade nativa de constância · Sincronizada com Firebase.';
+      }
+
+      // ---------- UPGRADE #2: MARKMAP (MAPAS MENTAIS INTERATIVOS) ----------
+      const MINDMAP_PRESETS = [
+        {
+          id: 'lgpd',
+          title: 'LGPD — Fundamentos & Bases',
+          markdown: `# LGPD (Lei 13.709/2018)
+## Fundamentos (Art. 2º)
+- Respeito à privacidade
+- Autodeterminação informativa
+- Liberdade de expressão e informação
+- Inviolabilidade da intimidade, honra e imagem
+- Livre iniciativa e defesa do consumidor
+## Bases Legais (Art. 7º)
+- Consentimento do titular
+- Obrigação legal ou regulatória
+- Políticas públicas (Administração)
+- Estudos por órgão de pesquisa
+- Execução de contrato
+- Exercício regular de direitos
+- Proteção da vida / tutela da saúde
+- Legítimo interesse (não p/ dados sensíveis!)
+- Proteção do crédito
+## Dados Sensíveis (Art. 11)
+- Sem legítimo interesse!
+- Consentimento específico e destacado
+- Sem consentimento: obrigação legal, políticas públicas, pesquisa, direitos, vida, saúde, fraude/segurança
+## Direitos do Titular (Art. 18)
+- Confirmação e acesso (15 dias p/ declaração completa)
+- Correção de dados incompletos/inexatos
+- Anonimização, bloqueio ou eliminação
+- Portabilidade
+- Revogação do consentimento
+- Revisão de decisões automatizadas`
+        },
+        {
+          id: 'anpd_sancoes',
+          title: 'ANPD & Res. 18 e 19/2024',
+          markdown: `# ANPD — Estrutura & Regulamentos
+## Lei nº 15.352/2026
+- Transformação em Agência Reguladora / regime especial
+- Autonomia técnica, decisória e administrativa
+- Competência sancionadora e normativa nacional
+## Encarregado — Res. CD/ANPD 18/2024
+- Identidade e contato divulgados no site
+- Atuação sem conflito de interesse
+- Dispensa de indicação formal p/ ATDPP (canal mantido)
+- Não responde diretamente perante a ANPD pelo descumprimento do controlador
+## Transferência Internacional — Res. 19/2024
+- Decisão de adequação
+- Cláusulas-Padrão Contratuais (CPCs) — prazo de 12 meses p/ adequação
+- Cláusulas específicas e Normas Corporativas Globais
+- Selos, certificados e códigos de conduta
+## Sanções (Art. 52 LGPD)
+- Advertência
+- Multa simples: até 2% do faturamento (limite R$ 50 milhões/infração)
+- Multa diária
+- Publicização da infração
+- Bloqueio / Eliminação
+- Suspensão / Proibição parcial ou total`
+        },
+        {
+          id: 'prazos',
+          title: 'Prazos Críticos (Cebraspe)',
+          markdown: `# Prazos Críticos — ANPD 2027
+## Titular & Acesso
+- Declaração completa ao titular (Art. 19, II): **15 dias**
+- Confirmação / acesso simplificado: **imediato**
+- LAI — Pedido de informação: **20 dias** (+10 dias prorrogáveis)
+## Incidentes de Segurança (Res. 15/2024)
+- Comunicação à ANPD e titulares: **3 dias úteis**
+- ATDPP (pequeno porte): prazo em dobro (**6 dias úteis**)
+- Manutenção do registro do incidente: mínimo **5 anos**
+## Transferência Internacional (Res. 19/2024)
+- Adequação às CPCs: **12 meses** da publicação
+## Encerramento de Tratamento & Recursos
+- Relatório de Impacto (RIPD): exigível pela ANPD (prazo razoável fixado no ato)
+- Improbidade (Lei 8.429/92 atualizada): prescrição **8 anos**`
+        },
+        {
+          id: 'eca_mci',
+          title: 'ECA Digital & Marco Civil',
+          markdown: `# ECA Digital & Marco Civil
+## ECA Digital (Lei 15.211/2025)
+- Proteção de crianças e adolescentes em ambientes digitais
+- Vedação de perfilamento comportamental p/ publicidade infantil
+- Ferramentas efetivas de verificação etária
+- Prevenção a cyberbullying, aliciamento e conteúdos ilícitos
+- Dever de transparência e supervisão parental
+## Marco Civil (Lei 12.965/2014)
+- Neutralidade de rede (Art. 9º)
+- Inviolabilidade de comunicações privadas
+- Guarda de registros de conexão: **1 ano**
+- Guarda de registros de aplicação: **6 meses**
+- Responsabilidade de provedores (Art. 19 — ordem judicial específica; exceções legais e jurisprudência STF)`
+        },
+        {
+          id: 'adm_lai',
+          title: 'Administração, LAI & Improbidade',
+          markdown: `# Direito Administrativo (ANPD)
+## Lei de Acesso à Informação (12.527/2011)
+- Regra: publicidade máxima; exceção: sigilo
+- Ultrassecreta: **25 anos** (prorrogável 1x)
+- Secreta: **15 anos**
+- Reservada: **5 anos**
+- Informações pessoais (honra/intimidade): até **100 anos**
+## Governo Digital (Lei 14.129/2021)
+- Autosserviço e plataforma única
+- Interoperabilidade e dados abertos
+- Presunção de boa-fé do usuário
+## Improbidade (Lei 8.429/92 + 14.230/21)
+- Apenas **dolo** (extinta modalidade culposa!)
+- Enriquecimento ilícito (Art. 9º)
+- Prejuízo ao erário (Art. 10)
+- Violação de princípios (Art. 11 — rol taxativo)
+## Conflito de Interesses (Lei 12.813/2013)
+- Quarentena de **6 meses** após saída do cargo
+- Veda uso de informação privilegiada`
+        },
+        {
+          id: 'discursiva_p3',
+          title: 'Redação P3 (Cebraspe)',
+          markdown: `# Prova Discursiva P3 — ANPD
+## Fórmula Oficial de Nota
+- NR/NQD = **NC − 4 × (NE ÷ TL)**
+- NC = Nota de Conteúdo
+- NE = Número de Erros gramaticais
+- TL = Total de Linhas efetivamente escritas
+- Estratégia: maximize TL com densidade jurídica (reduz o peso de cada erro!)
+## Estrutura em 4 Parágrafos
+- P1: Contextualização constitucional/legal + tese direta
+- P2: Resposta ao Quesito 1 (fundamento legal + artigo exato)
+- P3: Resposta ao Quesito 2 (jurisprudência STF/STJ ou resolução ANPD)
+- P4: Conclusão prática / medidas de governança e compliance
+## Dicas de Ouro
+- Nunca fuja dos verbos de comando (cite, diferencie, analise)
+- Evite repetir palavras entre quesitos
+- Use parágrafos objetivos e letra legível dentro das margens`
+        }
+      ];
+
+      let activeMindmapId = MINDMAP_PRESETS[0].id;
+      let markmapInstance = null;
+
+      function renderMindmapPresets() {
+        const wrap = document.getElementById('mmPresetPills');
+        if (!wrap) return;
+        wrap.innerHTML = MINDMAP_PRESETS.map(p => {
+          const active = p.id === activeMindmapId;
+          const cls = active
+            ? 'bg-blue-700 text-white border-blue-700 shadow-sm'
+            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+          return `<button type="button" data-mm-id="${p.id}" class="text-xs font-semibold px-3 py-1.5 rounded-lg border transition ${cls}">${p.title}</button>`;
+        }).join('');
+        wrap.querySelectorAll('[data-mm-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeMindmapId = btn.dataset.mmId;
+            const preset = MINDMAP_PRESETS.find(x => x.id === activeMindmapId);
+            if (!preset) return;
+            const input = document.getElementById('mmMarkdownInput');
+            if (input) input.value = preset.markdown;
+            renderMindmapPresets();
+            drawMarkmap(preset.markdown, preset.title);
+          });
+        });
+      }
+
+      function renderMarkdownOutlineFallback(md) {
+        const fb = document.getElementById('mmFallbackView');
+        const svg = document.getElementById('markmapSvg');
+        if (svg) svg.classList.add('hidden');
+        if (!fb) return;
+        fb.classList.remove('hidden');
+        const lines = md.split('\n').map(line => {
+          const esc = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          if (esc.startsWith('# ')) return `<h3 class="text-base font-extrabold text-slate-900 mt-1 mb-2">${esc.slice(2)}</h3>`;
+          if (esc.startsWith('## ')) return `<h4 class="text-xs font-bold text-blue-800 uppercase tracking-wide mt-3 mb-1">${esc.slice(3)}</h4>`;
+          if (esc.startsWith('- ')) return `<div class="pl-4 py-0.5 text-xs text-slate-700">• ${esc.slice(2)}</div>`;
+          return esc ? `<p class="text-xs text-slate-600">${esc}</p>` : '';
+        });
+        fb.innerHTML = lines.join('');
+      }
+
+      function drawMarkmap(markdown, titleLabel) {
+        const titleEl = document.getElementById('mmActiveTitle');
+        const statusEl = document.getElementById('mmStatusLabel');
+        if (titleEl && titleLabel) titleEl.textContent = titleLabel;
+
+        const svg = document.getElementById('markmapSvg');
+        const fb = document.getElementById('mmFallbackView');
+        if (!svg) return;
+
+        const mmLib = window.markmap && window.markmap.Transformer ? window.markmap : null;
+        if (!mmLib || !window.markmap.Markmap) {
+          renderMarkdownOutlineFallback(markdown);
+          if (statusEl) statusEl.textContent = 'Modo offline (esboço estruturado)';
+          return;
+        }
+        try {
+          if (fb) fb.classList.add('hidden');
+          svg.classList.remove('hidden');
+          const transformer = new window.markmap.Transformer();
+          const { root } = transformer.transform(markdown);
+          if (!markmapInstance) {
+            markmapInstance = window.markmap.Markmap.create(svg, {
+              duration: 300,
+              maxWidth: 260,
+              paddingX: 16,
+              autoFit: true
+            }, root);
+          } else {
+            markmapInstance.setData(root);
+            markmapInstance.fit();
+          }
+          if (statusEl) statusEl.textContent = 'Toque nos círculos para expandir/recolher · Zoom ativo';
+        } catch (e) {
+          console.warn('Erro ao renderizar Markmap:', e);
+          renderMarkdownOutlineFallback(markdown);
+        }
+      }
+
+      function renderMarkmapIfNeeded() {
+        renderMindmapPresets();
+        const input = document.getElementById('mmMarkdownInput');
+        const preset = MINDMAP_PRESETS.find(x => x.id === activeMindmapId) || MINDMAP_PRESETS[0];
+        if (input && !input.value.trim()) input.value = preset.markdown;
+        drawMarkmap((input && input.value.trim()) ? input.value : preset.markdown, preset.title);
+      }
+
+      const btnMmRender = document.getElementById('btnMmRenderCustom');
+      if (btnMmRender) btnMmRender.addEventListener('click', () => {
+        const input = document.getElementById('mmMarkdownInput');
+        if (!input || !input.value.trim()) return;
+        drawMarkmap(input.value, 'Mapa personalizado');
+        showToast('Mapa mental atualizado!');
+      });
+      const btnMmReset = document.getElementById('btnMmResetPreset');
+      if (btnMmReset) btnMmReset.addEventListener('click', () => {
+        const preset = MINDMAP_PRESETS.find(x => x.id === activeMindmapId) || MINDMAP_PRESETS[0];
+        const input = document.getElementById('mmMarkdownInput');
+        if (input) input.value = preset.markdown;
+        drawMarkmap(preset.markdown, preset.title);
+      });
+      const btnMmZoomIn = document.getElementById('btnMmZoomIn');
+      if (btnMmZoomIn) btnMmZoomIn.addEventListener('click', () => { if (markmapInstance) markmapInstance.rescale(1.25); });
+      const btnMmZoomOut = document.getElementById('btnMmZoomOut');
+      if (btnMmZoomOut) btnMmZoomOut.addEventListener('click', () => { if (markmapInstance) markmapInstance.rescale(0.8); });
+      const btnMmFit = document.getElementById('btnMmFit');
+      if (btnMmFit) btnMmFit.addEventListener('click', () => { if (markmapInstance) markmapInstance.fit(); });
+      const btnMmExport = document.getElementById('btnMmExportSvg');
+      if (btnMmExport) btnMmExport.addEventListener('click', () => {
+        const svg = document.getElementById('markmapSvg');
+        if (!svg || svg.classList.contains('hidden')) {
+          showToast('Abra um mapa no modo visual para exportar SVG.');
+          return;
+        }
+        const blob = new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `mapa_mental_${activeMindmapId}.svg`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('SVG exportado!');
       });
 
       loadJourneyState();
       renderJourney();
+      renderStudyHeatmap();
 
 
       // ---------- NOTIFICAÇÕES DE CONTEÚDO NOVO (ABA "Atualizacoes" NO GOOGLE SHEETS) ----------
