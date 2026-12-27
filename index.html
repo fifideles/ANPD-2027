@@ -3352,16 +3352,24 @@
         if (syncCloud && typeof scheduleCloudPush === 'function') scheduleCloudPush();
       }
 
+      function isSimUnlocked() {
+        const cycle = (journeyState.docCycle && journeyState.docCycle.length) ? journeyState.docCycle : DEFAULT_JOURNEY_DOCS;
+        const baseDocsCount = cycle.filter(id => id !== 'c07').length || DEFAULT_JOURNEY_DOCS.length;
+        return Number(journeyState.completedSessions || 0) >= baseDocsCount;
+      }
+
       function getDocForStep(stepIdx, forceWeekday) {
         const cycle = (journeyState.docCycle && journeyState.docCycle.length) ? journeyState.docCycle : DEFAULT_JOURNEY_DOCS;
         const simDay = Number(journeyState.simDay);
-        if (typeof forceWeekday === 'number' && simDay >= 0 && forceWeekday === simDay) {
+        const simReady = isSimUnlocked();
+        if (simReady && typeof forceWeekday === 'number' && simDay >= 0 && forceWeekday === simDay) {
           const simDoc = DOCUMENTS.find(d => d.id === 'c07');
-          if (simDoc) return { doc: simDoc, isSimDay: true };
+          if (simDoc) return { doc: simDoc, isSimDay: true, simLockedReason: false };
         }
         const docId = cycle[Math.abs(stepIdx) % cycle.length];
         const found = DOCUMENTS.find(d => d.id === docId) || DOCUMENTS.find(d => d.id === 'c01') || DOCUMENTS[0];
-        return { doc: found, isSimDay: found.id === 'c07' };
+        const simLockedReason = !simReady && typeof forceWeekday === 'number' && simDay >= 0 && forceWeekday === simDay;
+        return { doc: found, isSimDay: found.id === 'c07', simLockedReason };
       }
 
       function getDaysUntilExam() {
@@ -3444,40 +3452,106 @@
         const totalMin = Number(journeyState.todayMinutesOverride || journeyState.defaultMinutes || 120);
         const todayWeekday = new Date().getDay();
         const isStudyDay = journeyState.daysOfWeek.includes(todayWeekday);
-        const { doc: todayDoc, isSimDay } = getDocForStep(journeyState.currentStepIndex, todayWeekday);
+        const { doc: todayDoc, isSimDay, simLockedReason } = getDocForStep(journeyState.currentStepIndex, todayWeekday);
         const prof = (typeof profiles !== 'undefined' && Array.isArray(profiles))
           ? profiles.find(x => x.id === activeProfileId)
           : null;
 
-        // Calculate minutes per block
-        const w = modeObj.weights;
-        const revMin = Math.max(5, Math.round(totalMin * w.review / 100));
+        // Real FSRS review-due count (only cards already studied at least once!)
+        const nowTs = Date.now();
+        const studiedCount = (typeof cardProgress === 'object' && cardProgress)
+          ? FLASHCARDS.filter(c => !!cardProgress[c.id]).length
+          : 0;
+        const reviewDueCount = (typeof cardProgress === 'object' && cardProgress)
+          ? FLASHCARDS.filter(c => cardProgress[c.id] && cardProgress[c.id].due <= nowTs).length
+          : 0;
+        const isFirstContact = (Number(journeyState.completedSessions || 0) === 0 && Number(journeyState.currentStepIndex || 0) === 0) || studiedCount === 0;
+        const cycleLen = ((journeyState.docCycle && journeyState.docCycle.length) ? journeyState.docCycle : DEFAULT_JOURNEY_DOCS).filter(id => id !== 'c07').length || DEFAULT_JOURNEY_DOCS.length;
+        const leiSecaDoc = DOCUMENTS.find(d => d.id === 'leiseca') || todayDoc;
+        const simDocRef = DOCUMENTS.find(d => d.id === 'c07') || todayDoc;
+
+        // Calculate minutes per block (adapted for Day 1 / first-contact vs ongoing cycle)
+        const w = isFirstContact ? { theory: 50, review: 20, practice: 20, closing: 10 } : modeObj.weights;
         const theoMin = Math.max(10, Math.round(totalMin * w.theory / 100));
+        const revMin = Math.max(5, Math.round(totalMin * w.review / 100));
         const pracMin = Math.max(5, Math.round(totalMin * w.practice / 100));
         const closeMin = Math.max(5, totalMin - revMin - theoMin - pracMin);
 
         // KPIs
-        const dueCount = typeof getDueCount === 'function' ? getDueCount() : 0;
-        const revTarget = Math.min(dueCount || 15, Math.max(10, Math.round(revMin * 0.8)));
+        const revTarget = Math.min(reviewDueCount || 15, Math.max(10, Math.round(revMin * 0.8)));
 
         const kpiStep = document.getElementById('jKpiStep');
         if (kpiStep) kpiStep.textContent = 'Dia ' + (journeyState.currentStepIndex + 1);
         const kpiMode = document.getElementById('jKpiMode');
-        if (kpiMode) kpiMode.textContent = 'Modo ' + modeObj.label;
+        if (kpiMode) kpiMode.textContent = isFirstContact ? 'Início · Base e Teoria' : ('Modo ' + modeObj.label);
         const kpiStreak = document.getElementById('jKpiStreak');
         if (kpiStreak) kpiStreak.textContent = (journeyState.streak || 0) + (journeyState.streak === 1 ? ' dia' : ' dias');
         const kpiCompleted = document.getElementById('jKpiCompleted');
         if (kpiCompleted) kpiCompleted.textContent = (journeyState.completedSessions || 0) + ' sessões concluídas';
 
-        const blocks = [
+        const blocks = isFirstContact ? [
+          {
+            key: 'theory',
+            num: 1,
+            minutes: theoMin,
+            badge: 'Primeiro Contato · Teoria',
+            badgeCls: 'bg-indigo-100 text-indigo-800',
+            title: todayDoc.title,
+            desc: (todayDoc.subtitle || 'Comece construindo a base teórica antes de revisar ou fazer simulados.') + ' Leia os tópicos iniciais com calma em ' + theoMin + ' min.',
+            actions: [
+              { label: 'Abrir caderno ↗', cls: 'bg-indigo-700 hover:bg-indigo-800 text-white', href: todayDoc.url },
+              { label: 'Timer ' + theoMin + 'm', cls: 'border border-slate-300 bg-white hover:bg-slate-50 text-slate-700', onClick: 'window.__jTimer(' + theoMin + ')' }
+            ]
+          },
+          {
+            key: 'review',
+            num: 2,
+            minutes: revMin,
+            badge: 'Lei Seca do Tema',
+            badgeCls: 'bg-blue-100 text-blue-800',
+            title: 'Leitura Ativa — Artigos Fundamentais',
+            desc: 'Ainda não há cards vencidos para revisar (Dia 1). Em vez de revisão, leia os artigos de ouro correspondentes ao tema do dia por ' + revMin + ' min.',
+            actions: [
+              { label: 'Abrir Lei Seca ↗', cls: 'bg-blue-700 hover:bg-blue-800 text-white', href: leiSecaDoc.url },
+              { label: 'Timer ' + revMin + 'm', cls: 'border border-slate-300 bg-white hover:bg-slate-50 text-slate-700', onClick: 'window.__jTimer(' + revMin + ')' }
+            ]
+          },
+          {
+            key: 'practice',
+            num: 3,
+            minutes: pracMin,
+            badge: 'Fixação Inicial',
+            badgeCls: 'bg-amber-100 text-amber-800',
+            title: 'Questões do Próprio Caderno + Novos Cards',
+            desc: 'Resolva apenas as questões de fixação ao final do ' + (todayDoc.badge || 'caderno do dia') + ' e inaugure os primeiros flashcards do deck ' + (todayDoc.deckId || 'all').toUpperCase() + ' (' + pracMin + ' min). Simulados completos (C07) só abrem após o 1º ciclo (' + cycleLen + ' sessões).',
+            actions: [
+              { label: 'Flashcards ' + (todayDoc.deckId || 'all').toUpperCase() + ' →', cls: 'bg-amber-600 hover:bg-amber-700 text-white', onClick: "selectDeck('" + (todayDoc.deckId || 'all') + "'); switchTab('flashcards');" },
+              { label: 'Timer ' + pracMin + 'm', cls: 'border border-slate-300 bg-white hover:bg-slate-50 text-slate-700', onClick: 'window.__jTimer(' + pracMin + ')' }
+            ]
+          },
+          {
+            key: 'closing',
+            num: 4,
+            minutes: closeMin,
+            badge: 'Fechamento',
+            badgeCls: 'bg-emerald-100 text-emerald-800',
+            title: 'Registro Inicial de Dúvidas e Pegadinhas',
+            desc: 'Anote 2 a 3 pontos difíceis ou prazos do tema para inaugurar seu Caderno de Erros. Na próxima sessão, o Bloco 1 ativa automaticamente a Revisão Espaçada. Reserve ' + closeMin + ' min.',
+            actions: [
+              { label: 'Registrar no Lab / Erros →', cls: 'bg-emerald-700 hover:bg-emerald-800 text-white', onClick: "switchTab('lab');" }
+            ]
+          }
+        ] : [
           {
             key: 'review',
             num: 1,
             minutes: revMin,
-            badge: 'Aquecimento',
+            badge: reviewDueCount > 0 ? 'Aquecimento · Revisão' : 'Revisão Livre',
             badgeCls: 'bg-blue-100 text-blue-800',
             title: 'Revisão Espaçada (ts-fsrs v5)',
-            desc: 'Comece limpando os flashcards vencidos do seu ciclo (' + dueCount + ' pendentes hoje). Meta sugerida: ~' + revTarget + ' cards em ' + revMin + ' min.',
+            desc: reviewDueCount > 0
+              ? 'Comece limpando os flashcards já estudados que venceram hoje (' + reviewDueCount + ' devidos). Meta sugerida: ~' + revTarget + ' cards em ' + revMin + ' min.'
+              : 'Nenhum card já estudado está vencido agora. Faça uma revisão rápida de lei seca ou avance nos novos cards do deck por ' + revMin + ' min.',
             actions: [
               { label: 'Ir para Revisão de Hoje →', cls: 'bg-blue-700 hover:bg-blue-800 text-white', onClick: "selectDeck('due'); switchTab('flashcards');" },
               { label: 'Timer ' + revMin + 'm', cls: 'border border-slate-300 bg-white hover:bg-slate-50 text-slate-700', onClick: 'window.__jTimer(' + revMin + ')' }
@@ -3506,9 +3580,12 @@
             desc: isSimDay
               ? 'Resolva questões Certo/Errado cronometradas e rascunhe 1 resposta discursiva no Caderno 07 em ' + pracMin + ' min.'
               : 'Resolva as questões C/E ao final do caderno e revise o deck específico (' + (todayDoc.deckId || 'all').toUpperCase() + ') por ' + pracMin + ' min.',
-            actions: [
+            actions: isSimDay ? [
+              { label: 'Abrir Caderno 07 ↗', cls: 'bg-amber-600 hover:bg-amber-700 text-white', href: simDocRef.url },
+              { label: 'Flashcards Simulados →', cls: 'border border-slate-300 bg-white hover:bg-slate-50 text-slate-700', onClick: "selectDeck('simulados'); switchTab('flashcards');" }
+            ] : [
               { label: 'Flashcards do tema →', cls: 'bg-amber-600 hover:bg-amber-700 text-white', onClick: "selectDeck('" + (todayDoc.deckId || 'all') + "'); switchTab('flashcards');" },
-              { label: 'Abrir Caderno 07 ↗', cls: 'border border-slate-300 bg-white hover:bg-slate-50 text-slate-700', href: (DOCUMENTS.find(d => d.id === 'c07') || todayDoc).url }
+              ...(isSimUnlocked() ? [{ label: 'Abrir Caderno 07 ↗', cls: 'border border-slate-300 bg-white hover:bg-slate-50 text-slate-700', href: simDocRef.url }] : [])
             ]
           },
           {
@@ -3553,7 +3630,13 @@
         const titleEl = document.getElementById('jTodayTitle');
         if (titleEl) titleEl.textContent = todayDoc.title;
         const subEl = document.getElementById('jTodaySubtitle');
-        if (subEl) subEl.textContent = 'Roteiro automático de ' + totalMin + ' min (' + w.review + '% revisão · ' + w.theory + '% teoria · ' + w.practice + '% prática · ' + w.closing + '% erros).';
+        if (subEl) {
+          if (isFirstContact) {
+            subEl.textContent = 'Dia 1 — sequência de base (' + totalMin + ' min): ' + w.theory + '% teoria · ' + w.review + '% lei seca · ' + w.practice + '% fixação · ' + w.closing + '% dúvidas.' + (simLockedReason ? ' (Simulado de sábado liberado após o 1º ciclo de ' + cycleLen + ' sessões.)' : '');
+          } else {
+            subEl.textContent = 'Roteiro automático de ' + totalMin + ' min (' + w.review + '% revisão · ' + w.theory + '% teoria · ' + w.practice + '% prática · ' + w.closing + '% erros).' + (simLockedReason ? ' (Simulado de sábado liberado após concluir ' + cycleLen + ' sessões.)' : '');
+          }
+        }
 
         // Highlight active quick minute pill
         document.querySelectorAll('.j-min-pill').forEach(btn => {
