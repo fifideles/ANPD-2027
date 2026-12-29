@@ -6633,6 +6633,19 @@
 
       let mmActiveCategory = 'Todos';
 
+      function shuffleMindmapCards(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+      // Embaralha os cards automaticamente a cada visita/recarga do site, mantendo a ordem estável durante a sessão
+      let mmSessionCards = shuffleMindmapCards(VISUAL_MINDMAPS);
+
       function renderVisualMindmaps() {
         const pillsEl = document.getElementById('mmFilterPills');
         const gridEl = document.getElementById('mmVisualCardsGrid');
@@ -6655,7 +6668,7 @@
 
         const qEl = document.getElementById('mmSearchInput');
         const q = qEl ? qEl.value.trim().toLowerCase() : '';
-        const list = VISUAL_MINDMAPS.filter(m => {
+        const list = mmSessionCards.filter(m => {
           if (mmActiveCategory !== 'Todos' && m.category !== mmActiveCategory) return false;
           if (!q) return true;
           const hay = (m.title + ' ' + m.category + ' ' + (m.source || '') + ' ' + m.mnemonic + ' ' + m.trap + ' ' + m.branches.map(b => b.label + ' ' + b.detail).join(' ')).toLowerCase();
