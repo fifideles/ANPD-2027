@@ -711,11 +711,47 @@
       box-shadow: rgba(255, 255, 255, 0.12) 0px 0px 0px 1px inset, 0 12px 30px -14px rgba(0, 0, 0, 0.36) !important;
       margin-top: 4px !important;
       margin-bottom: 4px !important;
-      padding: 5px 14px !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+    }
+    .nav-scroll-track {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+      overflow-x: auto;
+      padding: 5px 8px;
       -webkit-overflow-scrolling: touch;
-      scroll-padding-inline: 24px;
-      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 22px, #000 calc(100% - 22px), transparent 100%);
-      mask-image: linear-gradient(90deg, transparent 0%, #000 22px, #000 calc(100% - 22px), transparent 100%);
+      scroll-padding-inline: 20px;
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      scroll-behavior: auto;
+    }
+    .nav-scroll-track::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+    .nav-scroll-track.is-dragging {
+      cursor: grabbing !important;
+    }
+    .nav-scroll-track.is-dragging .nav-tab {
+      pointer-events: none;
+    }
+    .nav-scroll-track.fade-right:not(.fade-left) {
+      -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 28px), transparent 100%);
+      mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 28px), transparent 100%);
+    }
+    .nav-scroll-track.fade-left:not(.fade-right) {
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 28px, #000 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 28px, #000 100%);
+    }
+    .nav-scroll-track.fade-left.fade-right {
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 28px, #000 calc(100% - 28px), transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 28px, #000 calc(100% - 28px), transparent 100%);
     }
     html:not([data-theme="dark"]) nav .nav-tab:not(.active),
     html[data-theme="dark"] nav .nav-tab:not(.active) {
@@ -967,6 +1003,111 @@
     html[data-theme="dark"] main .bg-gradient-to-br.text-white h3 {
       color: #ffffff !important;
     }
+
+    /* ===== Ticker horizontal estilo Bolsa de Valores (Atualizações) ===== */
+    .anpd-ticker-viewport {
+      overflow: hidden;
+      width: 100%;
+      position: relative;
+      padding: 4px 0;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 28px, #000 calc(100% - 28px), transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 28px, #000 calc(100% - 28px), transparent 100%);
+    }
+    .anpd-ticker-track {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: max-content;
+      animation: anpdTickerScroll 42s linear infinite;
+      will-change: transform;
+    }
+    .anpd-ticker-viewport:hover .anpd-ticker-track,
+    .anpd-ticker-viewport:active .anpd-ticker-track,
+    .anpd-ticker-viewport:focus-within .anpd-ticker-track {
+      animation-play-state: paused;
+    }
+    @keyframes anpdTickerScroll {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .anpd-ticker-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      padding: 7px 12px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      color: #0f172a;
+      font-size: 11.5px;
+      box-shadow: 0 4px 12px -6px rgba(15, 23, 42, 0.14);
+      flex-shrink: 0;
+    }
+    html[data-theme="dark"] .anpd-ticker-chip {
+      background: rgba(15, 23, 42, 0.82) !important;
+      border: 1px solid rgba(251, 191, 36, 0.42) !important;
+      color: #f8fafc !important;
+    }
+    html[data-theme="dark"] .anpd-ticker-chip .anpd-ticker-summary {
+      color: #e2e8f0 !important;
+    }
+    html[data-theme="dark"] .anpd-ticker-chip .anpd-ticker-date {
+      color: #fde68a !important;
+    }
+
+    /* ===== Botão "Abrir caderno ↗" / "Abrir ↗" SEMPRE visível (mobile claro e escuro) ===== */
+    a.bg-indigo-700,
+    a.bg-blue-700,
+    button.bg-indigo-700,
+    button.bg-blue-700 {
+      background-color: #1d4ed8 !important;
+      color: #ffffff !important;
+      border: 1px solid rgba(30, 64, 175, 0.85) !important;
+      box-shadow: 0 2px 8px -2px rgba(29, 78, 216, 0.45) !important;
+    }
+    a.bg-indigo-700:hover,
+    a.bg-blue-700:hover,
+    button.bg-indigo-700:hover,
+    button.bg-blue-700:hover {
+      background-color: #1e40af !important;
+      color: #ffffff !important;
+    }
+    html:not([data-theme="dark"]) a[href*="docs.google.com/document/d/"].text-white,
+    html:not([data-theme="dark"]) a[href*="docs.google.com/spreadsheets/d/"].text-white {
+      background-color: #1d4ed8 !important;
+      color: #ffffff !important;
+    }
+    html[data-theme="dark"] a.bg-indigo-700,
+    html[data-theme="dark"] a.bg-blue-700 {
+      background-color: #2563eb !important;
+      color: #ffffff !important;
+      border-color: rgba(96, 165, 250, 0.65) !important;
+    }
+    #updatesBanner .anpd-ticker-open {
+      background-color: #1d4ed8 !important;
+      color: #ffffff !important;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      font-weight: 700;
+      font-size: 10.5px;
+      text-decoration: none;
+    }
+    #updatesBanner .anpd-ticker-seen {
+      background-color: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #065f46;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-weight: 700;
+      font-size: 10.5px;
+      cursor: pointer;
+    }
+    html[data-theme="dark"] #updatesBanner .anpd-ticker-seen {
+      background-color: rgba(6, 95, 70, 0.45) !important;
+      color: #6ee7b7 !important;
+      border-color: rgba(52, 211, 153, 0.5) !important;
+    }
   </style>
   <!-- Firebase Compat SDK (só inicializa quando FIREBASE_CONFIG.apiKey estiver preenchida) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -1198,7 +1339,8 @@
   </header>
 
   <nav class="sticky top-[64px] sm:top-[68px] z-20 bg-transparent pointer-events-none">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1.5 py-2 overflow-x-auto">
+      <div class="max-w-7xl mx-auto flex items-center overflow-hidden">
+        <div class="nav-scroll-track">
         <button type="button" data-tab="journey" class="nav-tab text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg transition whitespace-nowrap text-slate-700 hover:bg-slate-100">
           Trilha de Hoje
         </button>
@@ -1223,6 +1365,7 @@
         <button type="button" data-tab="collab" class="nav-tab text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg transition whitespace-nowrap text-slate-700 hover:bg-slate-100">
           Colaborar (Inbox)
         </button>
+        </div>
       </div>
   </nav>
 
@@ -6061,7 +6204,7 @@
 
       // ---------- ARRASTAR DOCK DE ABAS (sem barra de rolagem) ----------
       (function initDraggableNavDock() {
-        const dock = document.querySelector('nav > div');
+        const dock = document.querySelector('nav .nav-scroll-track') || document.querySelector('nav > div');
         if (!dock) return;
         let isDown = false;
         let hasDragged = false;
@@ -6098,6 +6241,21 @@
             window.setTimeout(() => dock.classList.remove('is-dragging'), 40);
           }
         });
+
+        // Fade direcional suave apenas no conteúdo interno (sem cortar o fundo do pill)
+        const updateDockFades = () => {
+          const maxScroll = dock.scrollWidth - dock.clientWidth;
+          if (maxScroll <= 2) {
+            dock.classList.remove('fade-left', 'fade-right');
+            return;
+          }
+          dock.classList.toggle('fade-left', dock.scrollLeft > 4);
+          dock.classList.toggle('fade-right', dock.scrollLeft < maxScroll - 4);
+        };
+        dock.addEventListener('scroll', updateDockFades, { passive: true });
+        window.addEventListener('resize', updateDockFades, { passive: true });
+        requestAnimationFrame(updateDockFades);
+        window.setTimeout(updateDockFades, 150);
 
         // Roda do mouse rola horizontalmente de forma fluída dentro do dock
         dock.addEventListener('wheel', (e) => {
