@@ -1320,6 +1320,27 @@
     </div>
   </div>
 
+  <!-- TOUR GUIADO INTERATIVO -->
+  <div id="tourOverlay" class="hidden" aria-live="polite">
+    <div id="tourBackdrop"></div>
+    <div id="tourSpotlight"></div>
+    <div id="tourCard" class="w-[min(360px,calc(100vw-24px))] rounded-2xl bg-slate-900 text-white border border-slate-700 shadow-2xl p-5 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <span id="tourStepBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-600/20 border border-blue-500/40 text-blue-300 text-[11px] font-bold">Passo 1 de 9</span>
+        <button type="button" id="btnTourClose" class="text-xs font-semibold text-slate-400 hover:text-white transition">Pular tour ✕</button>
+      </div>
+      <div>
+        <h4 id="tourTitle" class="text-base font-extrabold text-white leading-snug"></h4>
+        <p id="tourBody" class="text-xs sm:text-[13px] text-slate-300 leading-relaxed mt-1.5"></p>
+      </div>
+      <div id="tourDots" class="flex items-center gap-1.5 pt-0.5"></div>
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800">
+        <button type="button" id="btnTourPrev" class="px-3 py-1.5 rounded-lg border border-slate-700 text-xs font-semibold text-slate-300 hover:text-white hover:border-slate-500 transition">← Anterior</button>
+        <button type="button" id="btnTourNext" class="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white transition">Próximo →</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       // Declarações antecipadas para evitar Temporal Dead Zone (TDZ)
@@ -4959,6 +4980,10 @@
       function switchTabSafe(tabName) {
         if (!tabName) return;
         try {
+          if (typeof switchTab === 'function') {
+            switchTab(tabName);
+            return;
+          }
           const tabBtn = document.querySelector('button[data-tab="' + tabName + '"]');
           if (tabBtn && !tabBtn.classList.contains('active')) {
             tabBtn.click();
@@ -5133,27 +5158,6 @@
 
     })();
   </script>
-
-  <!-- TOUR GUIADO INTERATIVO -->
-  <div id="tourOverlay" class="hidden" aria-live="polite">
-    <div id="tourBackdrop"></div>
-    <div id="tourSpotlight"></div>
-    <div id="tourCard" class="w-[min(360px,calc(100vw-24px))] rounded-2xl bg-slate-900 text-white border border-slate-700 shadow-2xl p-5 space-y-3">
-      <div class="flex items-center justify-between gap-2">
-        <span id="tourStepBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-600/20 border border-blue-500/40 text-blue-300 text-[11px] font-bold">Passo 1 de 9</span>
-        <button type="button" id="btnTourClose" class="text-xs font-semibold text-slate-400 hover:text-white transition">Pular tour ✕</button>
-      </div>
-      <div>
-        <h4 id="tourTitle" class="text-base font-extrabold text-white leading-snug"></h4>
-        <p id="tourBody" class="text-xs sm:text-[13px] text-slate-300 leading-relaxed mt-1.5"></p>
-      </div>
-      <div id="tourDots" class="flex items-center gap-1.5 pt-0.5"></div>
-      <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800">
-        <button type="button" id="btnTourPrev" class="px-3 py-1.5 rounded-lg border border-slate-700 text-xs font-semibold text-slate-300 hover:text-white hover:border-slate-500 transition">← Anterior</button>
-        <button type="button" id="btnTourNext" class="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white transition">Próximo →</button>
-      </div>
-    </div>
-  </div>
 
 </body>
 </html>
