@@ -742,6 +742,231 @@
       border: none !important;
       box-shadow: none !important;
     }
+
+    /* ===== Alinhamento pixel-perfeito do dock flutuante com os cards de <main> ===== */
+    @media (min-width: 640px) {
+      html:not([data-theme="dark"]) nav > div,
+      html[data-theme="dark"] nav > div {
+        max-width: calc(80rem - 3rem) !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+      }
+    }
+    @media (max-width: 639px) {
+      html:not([data-theme="dark"]) nav > div,
+      html[data-theme="dark"] nav > div {
+        margin-left: 1rem !important;
+        margin-right: 1rem !important;
+      }
+    }
+    html:not([data-theme="dark"]) nav,
+    html[data-theme="dark"] nav {
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    }
+    @media (min-width: 640px) and (max-width: 1279px) {
+      html:not([data-theme="dark"]) nav > div,
+      html[data-theme="dark"] nav > div {
+        max-width: calc(100% - 3rem) !important;
+      }
+    }
+
+    /* ===== CURADORIA COMPLETA DE CORES — MODO ESCURO (WCAG AA+, ZERO ILEGÍVEIS) ===== */
+    html[data-theme="dark"] body {
+      background-color: #0b0e14 !important;
+      background-image:
+        radial-gradient(ellipse 85% 48% at 15% -5%, rgba(79, 114, 168, 0.22), transparent 62%),
+        radial-gradient(ellipse 75% 42% at 88% 105%, rgba(107, 98, 242, 0.14), transparent 62%),
+        linear-gradient(180deg, #0f141e 0%, #0b0e14 56%, #0a0c10 100%) !important;
+      color: #e2e8f0 !important;
+    }
+
+    /* Neutros e superfícies */
+    html[data-theme="dark"] main .bg-slate-50,
+    html[data-theme="dark"] main .bg-slate-100 {
+      background-color: rgba(30, 41, 59, 0.55) !important;
+      border-color: rgba(148, 163, 184, 0.16) !important;
+      color: #e2e8f0 !important;
+    }
+    html[data-theme="dark"] main .bg-slate-200 {
+      background-color: rgba(51, 65, 85, 0.65) !important;
+      color: #f1f5f9 !important;
+    }
+    html[data-theme="dark"] main .text-slate-950,
+    html[data-theme="dark"] main .text-slate-900,
+    html[data-theme="dark"] main .text-slate-800 {
+      color: #f1f5f9 !important;
+    }
+    html[data-theme="dark"] main .text-slate-700,
+    html[data-theme="dark"] main .text-slate-600 {
+      color: #cbd5e1 !important;
+    }
+    html[data-theme="dark"] main .text-slate-500,
+    html[data-theme="dark"] main .text-slate-400 {
+      color: #94a3b8 !important;
+    }
+    html[data-theme="dark"] main .border-slate-100,
+    html[data-theme="dark"] main .border-slate-200,
+    html[data-theme="dark"] main .border-slate-300 {
+      border-color: rgba(148, 163, 184, 0.18) !important;
+    }
+    html[data-theme="dark"] main .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+    html[data-theme="dark"] main .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+      border-color: rgba(148, 163, 184, 0.14) !important;
+    }
+
+    /* Fundos semânticos 50 e 100 (resolve Fixação Inicial, Fechamento e Banner de Atualizações!) */
+    html[data-theme="dark"] main .bg-blue-50,
+    html[data-theme="dark"] main .bg-blue-100,
+    html[data-theme="dark"] main .bg-sky-50,
+    html[data-theme="dark"] main .bg-sky-100 {
+      background-color: rgba(30, 64, 175, 0.28) !important;
+      border-color: rgba(96, 165, 250, 0.42) !important;
+    }
+    html[data-theme="dark"] main .text-blue-600,
+    html[data-theme="dark"] main .text-blue-700,
+    html[data-theme="dark"] main .text-blue-800,
+    html[data-theme="dark"] main .text-blue-900,
+    html[data-theme="dark"] main .text-blue-950,
+    html[data-theme="dark"] main .text-sky-700,
+    html[data-theme="dark"] main .text-sky-800,
+    html[data-theme="dark"] main .text-sky-900 {
+      color: #93c5fd !important;
+    }
+
+    html[data-theme="dark"] main .bg-emerald-50,
+    html[data-theme="dark"] main .bg-emerald-100,
+    html[data-theme="dark"] main .bg-green-50,
+    html[data-theme="dark"] main .bg-green-100 {
+      background-color: rgba(6, 95, 70, 0.30) !important;
+      border-color: rgba(52, 211, 153, 0.42) !important;
+    }
+    html[data-theme="dark"] main .text-emerald-600,
+    html[data-theme="dark"] main .text-emerald-700,
+    html[data-theme="dark"] main .text-emerald-800,
+    html[data-theme="dark"] main .text-emerald-900,
+    html[data-theme="dark"] main .text-emerald-950,
+    html[data-theme="dark"] main .text-green-700,
+    html[data-theme="dark"] main .text-green-800 {
+      color: #6ee7b7 !important;
+    }
+
+    html[data-theme="dark"] main .bg-amber-50,
+    html[data-theme="dark"] main .bg-amber-100,
+    html[data-theme="dark"] main .bg-yellow-50,
+    html[data-theme="dark"] main .bg-yellow-100,
+    html[data-theme="dark"] main .bg-orange-50,
+    html[data-theme="dark"] main .bg-orange-100 {
+      background-color: rgba(146, 64, 14, 0.28) !important;
+      border-color: rgba(251, 191, 36, 0.42) !important;
+    }
+    html[data-theme="dark"] main .text-amber-600,
+    html[data-theme="dark"] main .text-amber-700,
+    html[data-theme="dark"] main .text-amber-800,
+    html[data-theme="dark"] main .text-amber-900,
+    html[data-theme="dark"] main .text-amber-950,
+    html[data-theme="dark"] main .text-yellow-700,
+    html[data-theme="dark"] main .text-yellow-800,
+    html[data-theme="dark"] main .text-orange-700,
+    html[data-theme="dark"] main .text-orange-800 {
+      color: #fde68a !important;
+    }
+
+    html[data-theme="dark"] main .bg-rose-50,
+    html[data-theme="dark"] main .bg-rose-100,
+    html[data-theme="dark"] main .bg-red-50,
+    html[data-theme="dark"] main .bg-red-100 {
+      background-color: rgba(159, 18, 57, 0.30) !important;
+      border-color: rgba(251, 113, 133, 0.42) !important;
+    }
+    html[data-theme="dark"] main .text-rose-600,
+    html[data-theme="dark"] main .text-rose-700,
+    html[data-theme="dark"] main .text-rose-800,
+    html[data-theme="dark"] main .text-rose-900,
+    html[data-theme="dark"] main .text-rose-950,
+    html[data-theme="dark"] main .text-red-700,
+    html[data-theme="dark"] main .text-red-800 {
+      color: #fda4af !important;
+    }
+
+    html[data-theme="dark"] main .bg-indigo-50,
+    html[data-theme="dark"] main .bg-indigo-100,
+    html[data-theme="dark"] main .bg-violet-50,
+    html[data-theme="dark"] main .bg-violet-100,
+    html[data-theme="dark"] main .bg-purple-50,
+    html[data-theme="dark"] main .bg-purple-100 {
+      background-color: rgba(67, 56, 202, 0.28) !important;
+      border-color: rgba(165, 180, 252, 0.40) !important;
+    }
+    html[data-theme="dark"] main .text-indigo-600,
+    html[data-theme="dark"] main .text-indigo-700,
+    html[data-theme="dark"] main .text-indigo-800,
+    html[data-theme="dark"] main .text-indigo-900,
+    html[data-theme="dark"] main .text-indigo-950,
+    html[data-theme="dark"] main .text-violet-700,
+    html[data-theme="dark"] main .text-violet-800,
+    html[data-theme="dark"] main .text-purple-700,
+    html[data-theme="dark"] main .text-purple-800 {
+      color: #c4b5fd !important;
+    }
+
+    /* Banner de atualizações (imagem 3): texto e botões super nítidos */
+    html[data-theme="dark"] #updatesBanner {
+      background-color: rgba(120, 53, 15, 0.26) !important;
+      border-color: rgba(251, 191, 36, 0.42) !important;
+    }
+    html[data-theme="dark"] #updatesBannerTitle,
+    html[data-theme="dark"] #updatesBanner h3,
+    html[data-theme="dark"] #updatesBanner p,
+    html[data-theme="dark"] #updatesBanner li {
+      color: #fef3c7 !important;
+    }
+    html[data-theme="dark"] #updatesBanner a.bg-white {
+      background-color: rgba(15, 23, 42, 0.72) !important;
+      border-color: rgba(251, 191, 36, 0.45) !important;
+      color: #fde68a !important;
+    }
+    /* Filtros ativos / botões escuros dentro de main no modo escuro */
+    html[data-theme="dark"] main .bg-slate-900 {
+      background-color: #f1f5f9 !important;
+      color: #0a0a0a !important;
+    }
+    html[data-theme="dark"] main .bg-slate-900.text-white {
+      color: #0a0a0a !important;
+    }
+    /* Inputs legíveis no modo escuro */
+    html[data-theme="dark"] main input,
+    html[data-theme="dark"] main select,
+    html[data-theme="dark"] main textarea {
+      background-color: rgba(15, 23, 42, 0.65) !important;
+      border-color: rgba(148, 163, 184, 0.24) !important;
+      color: #f1f5f9 !important;
+    }
+    html[data-theme="dark"] main input::placeholder,
+    html[data-theme="dark"] main textarea::placeholder {
+      color: #64748b !important;
+    }
+    /* Hover de linhas de tabela e botões neutros */
+    html[data-theme="dark"] main .hover\:bg-slate-50:hover,
+    html[data-theme="dark"] main .hover\:bg-slate-100:hover {
+      background-color: rgba(51, 65, 85, 0.48) !important;
+    }
+    html[data-theme="dark"] main .bg-white:hover.shadow-md {
+      background-color: rgba(30, 34, 44, 0.88) !important;
+    }
+    /* Garante contraste dentro de botões coloridos sólidos */
+    html[data-theme="dark"] main button.bg-amber-600,
+    html[data-theme="dark"] main button.bg-blue-700,
+    html[data-theme="dark"] main button.bg-emerald-600,
+    html[data-theme="dark"] main button.bg-rose-600 {
+      color: #ffffff !important;
+    }
+    /* Exceção: banners com gradiente escuro mantêm texto branco */
+    html[data-theme="dark"] main .bg-gradient-to-br.text-white,
+    html[data-theme="dark"] main .bg-gradient-to-br.text-white h2,
+    html[data-theme="dark"] main .bg-gradient-to-br.text-white h3 {
+      color: #ffffff !important;
+    }
   </style>
   <!-- Firebase Compat SDK (só inicializa quando FIREBASE_CONFIG.apiKey estiver preenchida) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
