@@ -278,6 +278,383 @@
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
+
+    /* ===== Dimension Style System (Dusk Horizon + Frosted Glass + Dusk Violet) ===== */
+    :root {
+      --color-void-canvas: #0a0a0a;
+      --color-graphite: #161616;
+      --color-frosted-glass: #d4d4d4;
+      --color-ink-black: #000000;
+      --color-snow-white: #ffffff;
+      --color-bone: #ededed;
+      --color-ash: #c2c2c2;
+      --color-slate: #686868;
+      --color-smoke: #b2b2b2;
+      --color-hairline: #e5e5e5;
+      --color-dusk-violet: #6b62f2;
+      --gradient-dusk-violet: linear-gradient(90deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0) 40%, rgba(107, 98, 242, 0.565) 50%, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0));
+
+      --font-dm-sans: 'DM Sans', 'Geist', 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+      --radius-ui: 10px;
+      --radius-cards: 24px;
+      --radius-icons: 4px;
+      --radius-panels: 32px;
+      --radius-buttons: 9999px;
+
+      --shadow-subtle: rgba(255, 255, 255, 0.10) 0px 0px 0px 1px inset;
+      --shadow-glass-light: 0 1px 0 rgba(255, 255, 255, 0.72) inset, 0 12px 32px -18px rgba(15, 23, 42, 0.16);
+      --shadow-glass-hover: 0 1px 0 rgba(255, 255, 255, 0.85) inset, 0 18px 38px -18px rgba(15, 23, 42, 0.22);
+    }
+
+    html, body {
+      font-family: var(--font-dm-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      scroll-behavior: smooth;
+    }
+
+    h1, h2, h3, h4 {
+      letter-spacing: -0.02em;
+    }
+
+    /* ===== MODO CLARO (Horizonte Dusk Suave — Zero Ofuscamento) ===== */
+    html:not([data-theme="dark"]) body {
+      background-color: #e4e9f0 !important;
+      background-image:
+        radial-gradient(ellipse 90% 48% at 15% -5%, rgba(79, 114, 168, 0.20), transparent 62%),
+        radial-gradient(ellipse 80% 46% at 88% 105%, rgba(196, 164, 132, 0.24), transparent 62%),
+        linear-gradient(180deg, #dde6f2 0%, #e8ebf0 54%, #efe8e1 100%) !important;
+      background-attachment: fixed !important;
+      color: #161616 !important;
+    }
+    html:not([data-theme="dark"]) header {
+      background: linear-gradient(180deg, rgba(22, 32, 49, 0.86) 0%, rgba(22, 32, 49, 0.76) 100%) !important;
+      backdrop-filter: saturate(160%) blur(20px);
+      -webkit-backdrop-filter: saturate(160%) blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    html:not([data-theme="dark"]) nav {
+      background: rgba(255, 255, 255, 0.42) !important;
+      backdrop-filter: saturate(150%) blur(20px);
+      -webkit-backdrop-filter: saturate(150%) blur(20px);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.06) !important;
+    }
+    /* Dock flutuante escuro translúcido (assinatura Dimension) */
+    html:not([data-theme="dark"]) nav > div {
+      background: rgba(22, 22, 22, 0.78);
+      backdrop-filter: saturate(160%) blur(20px);
+      -webkit-backdrop-filter: saturate(160%) blur(20px);
+      border-radius: 9999px;
+      margin-top: 8px;
+      margin-bottom: 8px;
+      padding: 5px 8px !important;
+      box-shadow: var(--shadow-subtle), 0 10px 28px -12px rgba(10, 10, 10, 0.32);
+    }
+    html:not([data-theme="dark"]) .nav-tab {
+      color: rgba(255, 255, 255, 0.78) !important;
+      border-radius: var(--radius-buttons) !important;
+      font-weight: 500 !important;
+      transition: background-color 0.18s ease, color 0.18s ease, transform 0.14s ease !important;
+    }
+    html:not([data-theme="dark"]) .nav-tab:hover {
+      color: #ffffff !important;
+      background: rgba(255, 255, 255, 0.12) !important;
+    }
+    html:not([data-theme="dark"]) .nav-tab.active,
+    html:not([data-theme="dark"]) .nav-tab.active:hover,
+    html:not([data-theme="dark"]) .nav-tab.active:focus {
+      background: #ffffff !important;
+      color: #0a0a0a !important;
+      font-weight: 600 !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18) !important;
+    }
+    /* Cards translúcidos com vidro suave e cantos generosos (24px) */
+    html:not([data-theme="dark"]) main .bg-white,
+    html:not([data-theme="dark"]) footer {
+      background-color: rgba(255, 255, 255, 0.78) !important;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-color: rgba(255, 255, 255, 0.65) !important;
+      box-shadow: var(--shadow-glass-light) !important;
+    }
+    html:not([data-theme="dark"]) main .bg-white.hover\:shadow-md:hover {
+      box-shadow: var(--shadow-glass-hover) !important;
+    }
+    html:not([data-theme="dark"]) main .bg-slate-50 {
+      background-color: rgba(237, 237, 237, 0.62) !important;
+      border-color: rgba(15, 23, 42, 0.06) !important;
+    }
+
+    /* ===== MODO ESCURO (Void Canvas #0a0a0a + Graphite #161616 + Dusk Violet) ===== */
+    html[data-theme="dark"] body {
+      background-color: var(--color-void-canvas) !important;
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(107, 98, 242, 0.18), transparent 62%),
+        radial-gradient(ellipse 65% 40% at 85% 105%, rgba(79, 114, 168, 0.12), transparent 60%),
+        linear-gradient(180deg, #0e1116 0%, #0a0a0a 100%) !important;
+      color: var(--color-bone) !important;
+    }
+    html[data-theme="dark"] header {
+      background: rgba(10, 10, 10, 0.74) !important;
+      backdrop-filter: saturate(160%) blur(20px);
+      -webkit-backdrop-filter: saturate(160%) blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    html[data-theme="dark"] nav {
+      background: transparent !important;
+      border-bottom: none !important;
+    }
+    html[data-theme="dark"] nav > div {
+      background: rgba(22, 22, 22, 0.80);
+      backdrop-filter: saturate(160%) blur(22px);
+      -webkit-backdrop-filter: saturate(160%) blur(22px);
+      border-radius: 9999px;
+      margin-top: 8px;
+      margin-bottom: 8px;
+      padding: 5px 8px !important;
+      box-shadow: var(--shadow-subtle), 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+    }
+    html[data-theme="dark"] .nav-tab {
+      color: var(--color-ash) !important;
+      border-radius: var(--radius-buttons) !important;
+    }
+    html[data-theme="dark"] .nav-tab.active {
+      background: var(--color-snow-white) !important;
+      color: var(--color-ink-black) !important;
+      font-weight: 600 !important;
+    }
+    html[data-theme="dark"] main .bg-white,
+    html[data-theme="dark"] footer {
+      background-color: rgba(22, 22, 22, 0.82) !important;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-color: rgba(255, 255, 255, 0.09) !important;
+      box-shadow: var(--shadow-subtle) !important;
+    }
+
+    /* ===== Geometria Dimension em TODAS as abas ===== */
+    main .rounded-2xl {
+      border-radius: var(--radius-cards) !important;
+    }
+    main .rounded-xl {
+      border-radius: 19px !important;
+    }
+    main .rounded-lg,
+    main .rounded-md {
+      border-radius: var(--radius-ui) !important;
+    }
+    main input, main select, main textarea {
+      border-radius: var(--radius-ui) !important;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease !important;
+    }
+    main input:focus, main select:focus, main textarea:focus {
+      outline: none !important;
+      border-color: var(--color-dusk-violet) !important;
+      box-shadow: 0 0 0 3px rgba(107, 98, 242, 0.20) !important;
+    }
+    header button, header a {
+      border-radius: var(--radius-buttons) !important;
+    }
+    button:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+    .flashcard-face {
+      border-radius: var(--radius-cards) !important;
+    }
+
+    /* ===== TELA INICIAL ("Quem está estudando?") — Horizonte Dusk Dimension ===== */
+    #profileOverlay {
+      background:
+        radial-gradient(ellipse 85% 50% at 50% 0%, rgba(120, 148, 190, 0.36), transparent 62%),
+        linear-gradient(180deg, #2d4c7c 0%, #4e6f9c 36%, #7f8fa6 66%, #b29376 100%) !important;
+      color: #ffffff !important;
+    }
+    #profileOverlay > div.pointer-events-none {
+      background: linear-gradient(180deg, rgba(10, 14, 24, 0.26) 0%, rgba(10, 14, 24, 0.08) 50%, rgba(22, 18, 16, 0.30) 100%) !important;
+    }
+    #profileOverlay .w-8.h-8.rounded-lg {
+      border-radius: 10px !important;
+      background: rgba(255, 255, 255, 0.92) !important;
+      color: #0a0a0a !important;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18) !important;
+    }
+    #profileOverlay .w-8.h-8.rounded-lg svg {
+      color: #0a0a0a !important;
+      stroke: #0a0a0a !important;
+    }
+    #profileOverlay h2 {
+      color: #ffffff !important;
+      font-weight: 600 !important;
+      letter-spacing: -0.025em !important;
+      text-shadow: 0 2px 24px rgba(10, 14, 24, 0.28);
+    }
+    /* Bandeja translúcida atrás dos avatares (inspirada nos ícones flutuantes do Dimension) */
+    #profileGrid {
+      padding: 20px 26px !important;
+      border-radius: 32px !important;
+      background: rgba(22, 22, 22, 0.32) !important;
+      backdrop-filter: saturate(150%) blur(22px);
+      -webkit-backdrop-filter: saturate(150%) blur(22px);
+      box-shadow: rgba(255, 255, 255, 0.18) 0px 0px 0px 1px inset, 0 22px 50px -20px rgba(10, 14, 24, 0.45) !important;
+    }
+    #profileGrid button > div,
+    #btnAddNewProfileCard > div,
+    #btnAddNewProfileCard {
+      border-radius: 22px !important;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease !important;
+    }
+    #profileGrid > div > button:hover > div,
+    #btnAddNewProfileCard:hover {
+      transform: scale(1.05) translateY(-2px);
+    }
+    #profileGrid > div > button > div {
+      box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.45), rgba(255, 255, 255, 0.25) 0 0 0 1px inset !important;
+    }
+    #profileGrid span,
+    #profileGrid p {
+      color: rgba(255, 255, 255, 0.92) !important;
+    }
+    /* Dock flutuante inferior de ações (igual ao menu pílula do Dimension) */
+    #profileOverlay div:has(> #btnToggleManageProfiles) {
+      background: rgba(22, 22, 22, 0.56) !important;
+      backdrop-filter: saturate(160%) blur(22px);
+      -webkit-backdrop-filter: saturate(160%) blur(22px);
+      padding: 6px !important;
+      border-radius: 9999px !important;
+      gap: 6px !important;
+      box-shadow: rgba(255, 255, 255, 0.16) 0px 0px 0px 1px inset, 0 18px 42px -14px rgba(0, 0, 0, 0.50) !important;
+    }
+    #btnToggleManageProfiles {
+      background: transparent !important;
+      border: 1px solid transparent !important;
+      color: rgba(255, 255, 255, 0.88) !important;
+      border-radius: 9999px !important;
+    }
+    #btnToggleManageProfiles:hover {
+      background: rgba(255, 255, 255, 0.12) !important;
+      color: #ffffff !important;
+    }
+    #btnExportBackup {
+      background: rgba(255, 255, 255, 0.14) !important;
+      border: 1px solid rgba(255, 255, 255, 0.18) !important;
+      color: #ffffff !important;
+      border-radius: 9999px !important;
+    }
+    #btnExportBackup:hover {
+      background: rgba(255, 255, 255, 0.22) !important;
+    }
+    #profileOverlay label:has(#inputImportBackup) {
+      background: #ffffff !important;
+      border: 1px solid #ffffff !important;
+      color: #0a0a0a !important;
+      border-radius: 9999px !important;
+      font-weight: 600 !important;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16) !important;
+    }
+    #profileOverlay label:has(#inputImportBackup):hover {
+      background: #ededed !important;
+    }
+    #storageStatusBadge {
+      color: rgba(255, 255, 255, 0.78) !important;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
+    }
+    #profileOverlay [role="tooltip"],
+    #profileFormBox,
+    #profilePinBox,
+    #profileDeleteBox {
+      background: rgba(22, 22, 22, 0.84) !important;
+      backdrop-filter: saturate(160%) blur(24px);
+      -webkit-backdrop-filter: saturate(160%) blur(24px);
+      border-color: rgba(255, 255, 255, 0.14) !important;
+      border-radius: 24px !important;
+      box-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.65) !important;
+    }
+    #profileOverlay input[type="text"],
+    #profileOverlay input[type="password"] {
+      border-radius: 10px !important;
+      background: rgba(255, 255, 255, 0.08) !important;
+      border-color: rgba(255, 255, 255, 0.18) !important;
+      color: #ffffff !important;
+    }
+
+    /* ===== Tour Card & Modal — Frosted Glass + Dusk Violet ===== */
+    #tourCard {
+      background: rgba(22, 22, 22, 0.86) !important;
+      backdrop-filter: saturate(160%) blur(22px);
+      -webkit-backdrop-filter: saturate(160%) blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      border-radius: 24px !important;
+      box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.58) !important;
+    }
+    #tourStepBadge {
+      background: rgba(107, 98, 242, 0.20) !important;
+      border-color: rgba(107, 98, 242, 0.45) !important;
+      color: #d6d3ff !important;
+    }
+    #tourSpotlight {
+      border-radius: 9999px !important;
+      border-color: rgba(107, 98, 242, 0.90) !important;
+      box-shadow: 0 0 0 9999px rgba(10, 14, 24, 0.48), 0 0 24px rgba(107, 98, 242, 0.45) !important;
+    }
+    #resetModal > div {
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 24px !important;
+    }
+    /* Scrollbars suaves */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(104, 104, 104, 0.35) transparent;
+    }
+    *::-webkit-scrollbar { width: 8px; height: 8px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb {
+      background-color: rgba(104, 104, 104, 0.30);
+      border-radius: 9999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+
+    /* ===== Dock de navegação rolável por arraste (sem scrollbar visível) ===== */
+    nav > div {
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      gap: 4px !important;
+      scroll-behavior: auto;
+    }
+    nav > div::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+    nav > div.is-dragging {
+      cursor: grabbing !important;
+    }
+    nav > div.is-dragging .nav-tab {
+      pointer-events: none;
+    }
+    nav .nav-tab {
+      font-size: 13px !important;
+      padding: 7px 13px !important;
+      flex-shrink: 0;
+    }
+    html:not([data-theme="dark"]) nav > div,
+    html[data-theme="dark"] nav > div {
+      margin-left: 12px !important;
+      margin-right: 12px !important;
+    }
+    @media (min-width: 1280px) {
+      html:not([data-theme="dark"]) nav > div,
+      html[data-theme="dark"] nav > div {
+        margin-left: auto !important;
+        margin-right: auto !important;
+      }
+    }
   </style>
   <!-- Firebase Compat SDK (só inicializa quando FIREBASE_CONFIG.apiKey estiver preenchida) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -381,15 +758,15 @@
       <!-- Grade central de perfis quadrados -->
       <div id="profileGrid" class="flex flex-wrap items-start justify-center gap-5 sm:gap-8 mb-10 sm:mb-12 max-w-4xl"></div>
 
-      <!-- Barra de ações estilo streaming -->
+      <!-- Barra de ações estilo streaming + Apple pills -->
       <div class="flex flex-wrap items-center justify-center gap-3">
-        <button type="button" id="btnToggleManageProfiles" class="px-6 py-2.5 border border-slate-500 text-slate-300 hover:text-white hover:border-white text-xs sm:text-sm font-semibold tracking-[0.12em] uppercase transition">
-          Gerenciar perfis
+        <button type="button" id="btnToggleManageProfiles" class="px-6 py-2.5 rounded-full border border-white/20 bg-white/[0.06] text-slate-200 hover:text-white hover:bg-white/[0.12] hover:border-white/35 backdrop-blur-md text-xs sm:text-[13px] font-semibold tracking-[0.04em] transition">
+          GERENCIAR PERFIS
         </button>
-        <button type="button" id="btnExportBackup" class="px-5 py-2.5 border border-emerald-500/60 bg-emerald-950/35 text-emerald-300 hover:bg-emerald-900/55 hover:border-emerald-400 text-xs sm:text-sm font-semibold tracking-[0.08em] uppercase transition">
+        <button type="button" id="btnExportBackup" class="px-5 py-2.5 rounded-full border border-emerald-400/35 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 hover:border-emerald-300/60 backdrop-blur-md text-xs sm:text-[13px] font-semibold tracking-[0.04em] transition">
           SALVAR BACKUP
         </button>
-        <label class="px-5 py-2.5 border border-blue-500/60 bg-blue-950/35 text-blue-300 hover:bg-blue-900/55 hover:border-blue-400 text-xs sm:text-sm font-semibold tracking-[0.08em] uppercase transition cursor-pointer">
+        <label class="px-5 py-2.5 rounded-full border border-blue-400/35 bg-blue-500/15 text-blue-300 hover:bg-blue-500/25 hover:border-blue-300/60 backdrop-blur-md text-xs sm:text-[13px] font-semibold tracking-[0.04em] transition cursor-pointer">
           APLICAR BACKUP
           <input id="inputImportBackup" type="file" accept="application/json,.json" class="hidden">
         </label>
@@ -5152,6 +5529,57 @@
           if (tourIndex > 0) { tourIndex--; renderTourStep(); }
         }
       });
+
+
+      // ---------- ARRASTAR DOCK DE ABAS (sem barra de rolagem) ----------
+      (function initDraggableNavDock() {
+        const dock = document.querySelector('nav > div');
+        if (!dock) return;
+        let isDown = false;
+        let hasDragged = false;
+        let startX = 0;
+        let startScrollLeft = 0;
+
+        dock.addEventListener('mousedown', (e) => {
+          if (e.button !== 0) return;
+          isDown = true;
+          hasDragged = false;
+          startX = e.pageX - dock.offsetLeft;
+          startScrollLeft = dock.scrollLeft;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!isDown) return;
+          const x = e.pageX - dock.offsetLeft;
+          const delta = x - startX;
+          if (!hasDragged && Math.abs(delta) > 6) {
+            hasDragged = true;
+            dock.classList.add('is-dragging');
+          }
+          if (hasDragged) {
+            e.preventDefault();
+            dock.scrollLeft = startScrollLeft - delta * 1.15;
+          }
+        });
+
+        window.addEventListener('mouseup', () => {
+          if (!isDown) return;
+          isDown = false;
+          if (hasDragged) {
+            // Delay clearing is-dragging so the trailing click doesn't switch tabs
+            window.setTimeout(() => dock.classList.remove('is-dragging'), 40);
+          }
+        });
+
+        // Roda do mouse rola horizontalmente dentro do dock
+        dock.addEventListener('wheel', (e) => {
+          if (dock.scrollWidth <= dock.clientWidth) return;
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+            e.preventDefault();
+            dock.scrollLeft += e.deltaY;
+          }
+        }, { passive: false });
+      })();
 
       // Abre a tela "Quem está estudando?" ao carregar o app
       openProfileOverlay();
