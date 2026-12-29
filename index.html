@@ -80,21 +80,30 @@
     }
     /* Estilos do Tour Guiado */
     #tourOverlay {
-      transition: opacity 0.2s ease;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      pointer-events: none;
+    }
+    #tourBackdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      pointer-events: auto;
+      background: rgba(2, 6, 23, 0.58);
     }
     #tourSpotlight {
       position: fixed;
       border-radius: 12px;
       border: 2px solid #60a5fa;
-      box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.72), 0 0 24px rgba(59, 130, 246, 0.45);
+      box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.42), 0 0 20px rgba(59, 130, 246, 0.55);
       pointer-events: none;
-      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 61;
     }
     #tourCard {
       position: fixed;
       z-index: 62;
-      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: auto;
     }
     /* Modo Escuro — Noturno Sem Halation (WCAG 2.2 AA) */
     html[data-theme="dark"] nav,
@@ -4945,11 +4954,16 @@
 
       let tourIndex = 0;
       let tourActive = false;
+      let tourRafId = null;
 
       function switchTabSafe(tabName) {
         if (!tabName) return;
-        const tabBtn = document.querySelector('button[data-tab="' + tabName + '"]');
-        if (tabBtn) tabBtn.click();
+        try {
+          const tabBtn = document.querySelector('button[data-tab="' + tabName + '"]');
+          if (tabBtn && !tabBtn.classList.contains('active')) {
+            tabBtn.click();
+          }
+        } catch (e) {}
       }
 
       function positionTourElements() {
@@ -4960,60 +4974,91 @@
         const target = step && step.target ? document.querySelector(step.target) : null;
         if (!spot || !card) return;
 
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-        }
-
-        const vw = window.innerWidth;
-        const vh = window.innerHeight;
+        const vw = window.innerWidth || document.documentElement.clientWidth || 1024;
+        const vh = window.innerHeight || document.documentElement.clientHeight || 768;
         const pad = 6;
-        let rect = target ? target.getBoundingClientRect() : null;
+        const rect = target ? target.getBoundingClientRect() : null;
+
         if (!rect || (rect.width === 0 && rect.height === 0)) {
-          spot.style.top = (vh / 2 - 4) + 'px';
-          spot.style.left = (vw / 2 - 4) + 'px';
-          spot.style.width = '8px';
-          spot.style.height = '8px';
-          card.style.top = Math.max(16, (vh - card.offsetHeight) / 2) + 'px';
-          card.style.left = Math.max(12, (vw - card.offsetWidth) / 2) + 'px';
+          spot.style.display = 'none';
+          const cw = card.offsetWidth || Math.min(360, vw - 24);
+          const ch = card.offsetHeight || 220;
+          card.style.top = Math.max(16, Math.round((vh - ch) / 2)) + 'px';
+          card.style.left = Math.max(12, Math.round((vw - cw) / 2)) + 'px';
           return;
         }
 
-        spot.style.top = Math.max(4, rect.top - pad) + 'px';
-        spot.style.left = Math.max(4, rect.left - pad) + 'px';
-        spot.style.width = Math.min(vw - 8, rect.width + pad * 2) + 'px';
-        spot.style.height = Math.min(vh - 8, rect.height + pad * 2) + 'px';
+        spot.style.display = 'block';
+        const topSpot = Math.max(4, Math.min(vh - 16, Math.round(rect.top - pad)));
+        const leftSpot = Math.max(4, Math.min(vw - 16, Math.round(rect.left - pad)));
+        const wSpot = Math.max(16, Math.min(vw - leftSpot - 4, Math.round(rect.width + pad * 2)));
+        const hSpot = Math.max(16, Math.min(vh - topSpot - 4, Math.round(rect.height + pad * 2)));
+
+        spot.style.top = topSpot + 'px';
+        spot.style.left = leftSpot + 'px';
+        spot.style.width = wSpot + 'px';
+        spot.style.height = hSpot + 'px';
 
         const cw = card.offsetWidth || Math.min(360, vw - 24);
         const ch = card.offsetHeight || 220;
-        let top = rect.bottom + 14;
-        if (top + ch > vh - 12) {
-          top = Math.max(12, rect.top - ch - 14);
+        let topCard = Math.round(rect.bottom + 14);
+        if (topCard + ch > vh - 12) {
+          topCard = Math.max(12, Math.round(rect.top - ch - 14));
         }
-        let left = rect.left + (rect.width / 2) - (cw / 2);
-        left = Math.max(12, Math.min(vw - cw - 12, left));
-        card.style.top = top + 'px';
-        card.style.left = left + 'px';
+        if (topCard + ch > vh - 12) {
+          topCard = Math.max(12, vh - ch - 12);
+        }
+        let leftCard = Math.round(rect.left + (rect.width / 2) - (cw / 2));
+        leftCard = Math.max(12, Math.min(vw - cw - 12, leftCard));
+        card.style.top = topCard + 'px';
+        card.style.left = leftCard + 'px';
+      }
+
+      function scheduleTourPosition() {
+        if (!tourActive || tourRafId !== null) return;
+        tourRafId = window.requestAnimationFrame(() => {
+          tourRafId = null;
+          positionTourElements();
+        });
       }
 
       function renderTourStep() {
         const step = TOUR_STEPS[tourIndex];
         if (!step) return;
         if (step.tab) switchTabSafe(step.tab);
-        document.getElementById('tourStepBadge').textContent = 'Passo ' + (tourIndex + 1) + ' de ' + TOUR_STEPS.length;
-        document.getElementById('tourTitle').textContent = step.title;
-        document.getElementById('tourBody').textContent = step.body;
+
+        const badge = document.getElementById('tourStepBadge');
+        const title = document.getElementById('tourTitle');
+        const body = document.getElementById('tourBody');
+        if (badge) badge.textContent = 'Passo ' + (tourIndex + 1) + ' de ' + TOUR_STEPS.length;
+        if (title) title.textContent = step.title;
+        if (body) body.textContent = step.body;
+
         const prevBtn = document.getElementById('btnTourPrev');
         const nextBtn = document.getElementById('btnTourNext');
-        if (prevBtn) prevBtn.disabled = tourIndex === 0;
-        if (prevBtn) prevBtn.classList.toggle('opacity-40', tourIndex === 0);
-        if (nextBtn) nextBtn.textContent = tourIndex === TOUR_STEPS.length - 1 ? 'Começar a estudar ✓' : 'Próximo →';
+        if (prevBtn) {
+          prevBtn.disabled = tourIndex === 0;
+          prevBtn.classList.toggle('opacity-40', tourIndex === 0);
+        }
+        if (nextBtn) {
+          nextBtn.textContent = tourIndex === TOUR_STEPS.length - 1 ? 'Começar a estudar ✓' : 'Próximo →';
+        }
+
         const dots = document.getElementById('tourDots');
         if (dots) {
           dots.innerHTML = TOUR_STEPS.map((_, idx) =>
-            '<span class="h-1.5 rounded-full transition-all ' + (idx === tourIndex ? 'w-6 bg-blue-500' : 'w-1.5 bg-slate-700') + '"></span>'
+            '<span class="h-1.5 rounded-full ' + (idx === tourIndex ? 'w-6 bg-blue-500' : 'w-1.5 bg-slate-700') + '"></span>'
           ).join('');
         }
-        setTimeout(positionTourElements, 80);
+
+        // Rola apenas UMA vez na troca de passo (nunca dentro de positionTourElements!)
+        const target = step.target ? document.querySelector(step.target) : null;
+        if (target && typeof target.scrollIntoView === 'function') {
+          try {
+            target.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'center' });
+          } catch (e) {}
+        }
+        scheduleTourPosition();
       }
 
       function startGuidedTour(force) {
@@ -5031,6 +5076,10 @@
 
       function closeGuidedTour(markDone) {
         tourActive = false;
+        if (tourRafId !== null) {
+          window.cancelAnimationFrame(tourRafId);
+          tourRafId = null;
+        }
         const tOv = document.getElementById('tourOverlay');
         if (tOv) tOv.classList.add('hidden');
         if (markDone) {
@@ -5041,7 +5090,7 @@
       function maybeLaunchFirstTimeTour() {
         try {
           if (!localStorage.getItem(pKey('tour_done_v1'))) {
-            setTimeout(() => startGuidedTour(true), 220);
+            window.setTimeout(() => startGuidedTour(true), 220);
           }
         } catch (e) {}
       }
@@ -5050,6 +5099,8 @@
       if (btnStartTour) btnStartTour.addEventListener('click', () => startGuidedTour(true));
       const btnTourClose = document.getElementById('btnTourClose');
       if (btnTourClose) btnTourClose.addEventListener('click', () => closeGuidedTour(true));
+      const btnTourBackdrop = document.getElementById('tourBackdrop');
+      if (btnTourBackdrop) btnTourBackdrop.addEventListener('click', () => closeGuidedTour(true));
       const btnTourPrev = document.getElementById('btnTourPrev');
       if (btnTourPrev) btnTourPrev.addEventListener('click', () => {
         if (tourIndex > 0) { tourIndex--; renderTourStep(); }
@@ -5065,8 +5116,17 @@
           showToast('Tour concluído! Comece pela Trilha de Hoje.');
         }
       });
-      window.addEventListener('resize', () => { if (tourActive) positionTourElements(); });
-      window.addEventListener('scroll', () => { if (tourActive) positionTourElements(); }, true);
+      window.addEventListener('resize', scheduleTourPosition);
+      window.addEventListener('scroll', scheduleTourPosition, true);
+      document.addEventListener('keydown', (e) => {
+        if (!tourActive) return;
+        if (e.key === 'Escape') { closeGuidedTour(true); }
+        else if (e.key === 'ArrowRight') {
+          if (tourIndex < TOUR_STEPS.length - 1) { tourIndex++; renderTourStep(); }
+        } else if (e.key === 'ArrowLeft') {
+          if (tourIndex > 0) { tourIndex--; renderTourStep(); }
+        }
+      });
 
       // Abre a tela "Quem está estudando?" ao carregar o app
       openProfileOverlay();
@@ -5076,6 +5136,7 @@
 
   <!-- TOUR GUIADO INTERATIVO -->
   <div id="tourOverlay" class="hidden" aria-live="polite">
+    <div id="tourBackdrop"></div>
     <div id="tourSpotlight"></div>
     <div id="tourCard" class="w-[min(360px,calc(100vw-24px))] rounded-2xl bg-slate-900 text-white border border-slate-700 shadow-2xl p-5 space-y-3">
       <div class="flex items-center justify-between gap-2">
