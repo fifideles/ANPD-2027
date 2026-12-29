@@ -6522,6 +6522,81 @@
             { label: 'Habeas Data (art. 5º, LXXII)', detail: 'Assegura conhecimento/retificação de informações relativas ao impetrante em bancos de entidades governamentais ou de caráter público.' }
           ],
           trap: 'Habeas Data exige prévia recusa administrativa (Súmula 2 do STJ) — não é cabível para obter certidão comum (isso é Mandado de Segurança).'
+        },
+        {
+          id: 'nt-grok-2026',
+          category: 'Notas Técnicas ANPD',
+          title: 'NT nº 1/2026/FIS/CGF — IA Generativa (Grok) e LGPD',
+          source: 'ANPD — Nota Técnica nº 1/2026/FIS/CGF/ANPD',
+          color: 'indigo',
+          mnemonic: 'IA Generativa ≠ Terra sem Lei: Finalidade · Base Legal · Prevenção · Direitos do Titular',
+          branches: [
+            { label: 'Objeto da fiscalização', detail: 'Apuração de possíveis violações à Lei nº 13.709/2018 (LGPD) envolvendo o sistema de inteligência artificial Grok.' },
+            { label: 'Treinamento e dados públicos', detail: 'O tratamento de dados pessoais (inclusive tornados públicos) por modelos de IA continua submetido aos princípios e bases legais da LGPD (art. 6º e art. 7º, §§ 4º e 7º).' },
+            { label: 'Direitos e mitigação', detail: 'Sistemas de IA devem preservar os direitos do titular (art. 18) e adotar medidas técnicas e administrativas de segurança e prevenção (art. 46).' },
+            { label: 'Conexão com a P3', detail: 'Excelente repertório para situação-problema combinando LGPD, dados manifestamente públicos, transparência e IA generativa (ver Radar Tecnológico nº 3).' }
+          ],
+          trap: 'A disponibilidade pública de um perfil ou postagem na internet NÃO afasta a incidência da LGPD para treinamento de IA generativa.'
+        },
+        {
+          id: 'nt-biometria-pr-2026',
+          category: 'Notas Técnicas ANPD',
+          title: 'NT nº 4/2026/CPDP — Biometria Escolar (PR)',
+          source: 'ANPD — NT nº 4/2026/CPDP/CGF/SFI/ANPD · Despacho Decisório nº 2/2026/SFI',
+          color: 'indigo',
+          mnemonic: 'Biometria = Dado Sensível (art. 5º, II) · Criança/Adolescente = Melhor Interesse (art. 14)',
+          branches: [
+            { label: 'Objeto da análise', detail: 'Tratamento de dados pessoais biométricos de crianças e adolescentes pela Secretaria de Educação do Estado do Paraná via Tecnologia de Reconhecimento Facial (TRF).' },
+            { label: 'Classificação normativa', detail: 'Dado biométrico vinculado a pessoa natural é dado pessoal sensível (art. 5º, II, LGPD) — exige enquadramento estrito no art. 11.' },
+            { label: 'Proteção infantojuvenil', detail: 'Em ambiente escolar, incide o princípio do melhor interesse (art. 14 da LGPD) somado aos deveres do ECA Digital (Lei nº 15.211/2025).' },
+            { label: 'Referência de prova', detail: 'Fundamentou o Despacho Decisório nº 2/2026/SFI; dialogue com o Radar Tecnológico nº 2 (Biometria e Reconhecimento Facial) na discursiva.' }
+          ],
+          trap: 'O Poder Público NÃO pode invocar legítimo interesse (art. 7º, IX) para justificar reconhecimento facial biométrico — dado sensível segue exclusivamente o art. 11 da LGPD.'
+        },
+        {
+          id: 'nt-eca-digital-2026',
+          category: 'ECA Digital & Marco Civil',
+          title: 'NT nº 1/2026/CGF/SFI — Medida Preventiva (ECA Digital)',
+          source: 'ANPD — NT nº 1/2026/CGF/SFI/ANPD · Lei nº 15.211/2025 · Decreto nº 12.880/2026',
+          color: 'emerald',
+          mnemonic: 'Acesso Provável + Falha de Aferição = Atuação Preventiva da ANPD',
+          branches: [
+            { label: 'Medida preventiva', detail: 'Aplicação de medida preventiva pela ANPD diante de possíveis violações ao ECA Digital (Lei nº 15.211/2025) e ao Decreto nº 12.880/2026.' },
+            { label: 'Arquitetura regulatória', detail: 'Decreto nº 12.622/2025 designa a ANPD como autoridade autônoma; Decreto nº 12.880/2026 regulamenta e institui a Política Nacional.' },
+            { label: 'Aferição de idade', detail: 'Simples autodeclaração não basta; dados coletados para verificar idade só podem ser utilizados para essa finalidade específica.' },
+            { label: 'Sanções do ECA Digital', detail: 'Multa de até 10% do faturamento no Brasil ou teto de R$ 50 milhões por infração descumprida.' }
+          ],
+          trap: 'Cuidado com os tetos percentuais: na LGPD a multa simples vai até 2% do faturamento (teto R$ 50 mi); no ECA Digital chega a até 10% do faturamento (teto R$ 50 mi por infração).'
+        },
+        {
+          id: 'stj-info-838',
+          category: 'Jurisprudência STJ',
+          title: 'STJ Info 838 — Ataque Hacker & Art. 19, II, da LGPD',
+          source: 'STJ — Informativo 838 (julg. 03/12/2024) · LGPD, arts. 18, VII; 19, II; 43, III',
+          color: 'rose',
+          mnemonic: 'Hacker sem prova de culpa exclusiva ≠ Excludente · Dever do art. 19, II permanece',
+          branches: [
+            { label: 'Tese central', detail: 'Mesmo em vazamento de dados pessoais NÃO sensíveis decorrente de ataque hacker, o agente permanece sujeito às obrigações do art. 19, II, da LGPD.' },
+            { label: 'Excludente afastada', detail: 'Sem prova de que o incidente decorreu exclusivamente de terceiro ilícito, é impossível aplicar a excludente do art. 43, III, da LGPD.' },
+            { label: 'Deveres do controlador', detail: 'Informar entidades com quem compartilhou dados (art. 18, VII) e fornecer declaração completa com origem, critérios, finalidade e cópia exata dos dados (art. 19, II).' },
+            { label: 'Compliance de dados', detail: 'Responsabilidade civil proativa: não basta existir programa formal; é preciso comprovar efetividade e mitigação de risco (art. 44, III).' }
+          ],
+          trap: 'Alegar "ataque hacker" de forma genérica NÃO exonera o controlador nem o dispensa de entregar a declaração completa prevista no art. 19, II, da LGPD.'
+        },
+        {
+          id: 'stj-info-842',
+          category: 'Jurisprudência STJ',
+          title: 'STJ Info 842 — Dados Sensíveis & Dano Moral In Re Ipsa',
+          source: 'STJ — Informativo 842 (julg. 11/02/2025) · Contraste com AREsp 2.130.619-SP',
+          color: 'rose',
+          mnemonic: 'Comuns = Prova o dano (AREsp 2.130.619) · Sensíveis = Presumido / In Re Ipsa (Info 842)',
+          branches: [
+            { label: 'Dados sensíveis (Info 842)', detail: 'O vazamento de dados sensíveis (ex.: contratação de seguro de vida) expõe o titular a riscos relevantes à honra, intimidade e segurança, gerando dano moral presumido (in re ipsa).' },
+            { label: 'Dados comuns (AREsp 2.130.619-SP)', detail: 'A exposição de dados pessoais comuns, por si só, NÃO gera dano moral indenizável — exige comprovação efetiva do prejuízo sofrido.' },
+            { label: 'Teoria intermediária', detail: 'Examina o tipo, a criticidade e o volume dos dados vazados para definir se há presunção de dano ou necessidade de prova.' },
+            { label: 'Interface com o CDC', detail: 'Em relações de consumo, o art. 45 da LGPD preserva a incidência das regras de responsabilidade objetiva do CDC (art. 14).' }
+          ],
+          trap: 'Não generalize "todo vazamento gera dano moral presumido" nem "todo vazamento exige prova": o Cebraspe cobra exatamente a distinção entre dado comum e sensível!'
         }
       ];
 
