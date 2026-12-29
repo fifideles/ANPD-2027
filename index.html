@@ -655,6 +655,93 @@
         margin-right: auto !important;
       }
     }
+
+    /* ===== Bolha lateral do cronômetro ===== */
+    #ftExpandedPanel {
+      background-color: rgba(15, 19, 28, 0.68) !important;
+      border: 1px solid rgba(255, 255, 255, 0.22) !important;
+      color: #ffffff !important;
+      backdrop-filter: saturate(180%) blur(26px);
+      -webkit-backdrop-filter: saturate(180%) blur(26px);
+      box-shadow: rgba(255, 255, 255, 0.18) 0px 0px 0px 1px inset, 0 22px 48px -12px rgba(0, 0, 0, 0.45);
+    }
+    #btnFtBubble {
+      background-color: rgba(15, 19, 28, 0.66) !important;
+      border: 1px solid rgba(255, 255, 255, 0.24) !important;
+      color: #ffffff !important;
+      backdrop-filter: saturate(180%) blur(24px);
+      -webkit-backdrop-filter: saturate(180%) blur(24px);
+      box-shadow: rgba(255, 255, 255, 0.16) 0px 0px 0px 1px inset, 0 14px 34px -10px rgba(0, 0, 0, 0.42);
+    }
+    #btnFtBubble:hover {
+      background-color: rgba(24, 30, 44, 0.78) !important;
+    }
+    #ftProgressRing {
+      transition: stroke-dashoffset 0.35s linear;
+    }
+    @keyframes ftPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+    .ft-dot-running {
+      background-color: #34d399 !important;
+      animation: ftPulse 1.5s ease-in-out infinite;
+    }
+    #floatingTimerWidget.ft-hidden-on-intro {
+      display: none !important;
+    }
+
+    /* ===== Dock flutuante SEM retângulo ao fundo, mais transparente e fluído ===== */
+    html:not([data-theme="dark"]) nav,
+    html[data-theme="dark"] nav {
+      background: transparent !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border-bottom: none !important;
+      box-shadow: none !important;
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
+    html:not([data-theme="dark"]) nav > div,
+    html[data-theme="dark"] nav > div {
+      background: rgba(18, 22, 30, 0.56) !important;
+      backdrop-filter: saturate(175%) blur(24px) !important;
+      -webkit-backdrop-filter: saturate(175%) blur(24px) !important;
+      border: 1px solid rgba(255, 255, 255, 0.16) !important;
+      box-shadow: rgba(255, 255, 255, 0.12) 0px 0px 0px 1px inset, 0 12px 30px -14px rgba(0, 0, 0, 0.36) !important;
+      margin-top: 4px !important;
+      margin-bottom: 4px !important;
+      padding: 5px 14px !important;
+      -webkit-overflow-scrolling: touch;
+      scroll-padding-inline: 24px;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 22px, #000 calc(100% - 22px), transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 22px, #000 calc(100% - 22px), transparent 100%);
+    }
+    html:not([data-theme="dark"]) nav .nav-tab:not(.active),
+    html[data-theme="dark"] nav .nav-tab:not(.active) {
+      color: rgba(255, 255, 255, 0.86) !important;
+    }
+    html:not([data-theme="dark"]) nav .nav-tab:not(.active):hover,
+    html[data-theme="dark"] nav .nav-tab:not(.active):hover {
+      background: rgba(255, 255, 255, 0.14) !important;
+      color: #ffffff !important;
+    }
+    /* Suavidade extra no arraste lateral */
+    nav > div {
+      scroll-behavior: auto;
+    }
+
+    nav > div {
+      pointer-events: auto !important;
+    }
+    html:not([data-theme="dark"]) nav,
+    html[data-theme="dark"] nav {
+      padding-top: 10px !important;
+      padding-bottom: 6px !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
   </style>
   <!-- Firebase Compat SDK (só inicializa quando FIREBASE_CONFIG.apiKey estiver preenchida) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -883,7 +970,9 @@
     </div>
 
     <!-- Navigation Tabs -->
-    <nav class="bg-white border-b border-slate-200">
+  </header>
+
+  <nav class="sticky top-[64px] sm:top-[68px] z-20 bg-transparent pointer-events-none">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1.5 py-2 overflow-x-auto">
         <button type="button" data-tab="journey" class="nav-tab text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg transition whitespace-nowrap text-slate-700 hover:bg-slate-100">
           Trilha de Hoje
@@ -910,8 +999,7 @@
           Colaborar (Inbox)
         </button>
       </div>
-    </nav>
-  </header>
+  </nav>
 
   <!-- Main Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
@@ -1102,58 +1190,166 @@
 
         <!-- TAB: MAPAS MENTAIS (Markmap) -->
     <section id="tab-mindmaps" class="tab-panel hidden fade-in space-y-5">
-      <div class="bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 text-white rounded-2xl p-6 shadow-md">
+      <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-6 shadow-md border border-white/10">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div class="space-y-1.5">
-            <div class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider bg-blue-500/20 text-blue-200 border border-blue-400/30 px-2.5 py-0.5 rounded-full">
-              Markmap · Interativo
+            <div class="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider bg-indigo-500/20 text-indigo-200 border border-indigo-400/30 px-2.5 py-0.5 rounded-full">
+              Edital nº 1/2026 · Corte 21/12/2026
             </div>
-            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Mapas Mentais da Legislação</h2>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Mapas Mentais &amp; Cola Visual</h2>
             <p class="text-xs sm:text-sm text-slate-300 max-w-2xl">
-              Clique nos círculos para expandir ou recolher ramos, dê zoom com o scroll/pinça e edite qualquer esboço em Markdown para gerar seu próprio mapa na hora.
+              Revise os pilares mais cobrados pelo Cebraspe em blocos visuais diretos com pegadinhas destacadas ou consulte os quadros comparativos de prazos e exceções.
             </p>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <button id="btnMmZoomIn" type="button" class="text-xs font-semibold px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 transition">+ Zoom</button>
-            <button id="btnMmZoomOut" type="button" class="text-xs font-semibold px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 transition">− Zoom</button>
-            <button id="btnMmFit" type="button" class="text-xs font-semibold px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 transition">Ajustar tela</button>
-            <button id="btnMmExportSvg" type="button" class="text-xs font-bold px-3 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">Exportar SVG</button>
+          <div class="inline-flex items-center p-1 rounded-full bg-white/10 border border-white/15 backdrop-blur-md self-start">
+            <button id="btnMmTabCards" type="button" class="px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-950 transition">Mapa Visual</button>
+            <button id="btnMmTabCheats" type="button" class="px-4 py-1.5 rounded-full text-xs font-semibold text-white/80 hover:text-white transition">Cola Visual</button>
           </div>
         </div>
       </div>
 
-      <!-- Preset Selector Pills -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
-        <div class="text-xs font-bold text-slate-700 uppercase tracking-wide">Escolha um mapa pronto do Edital nº 1/2026</div>
-        <div id="mmPresetPills" class="flex flex-wrap gap-2"></div>
-      </div>
-
-      <!-- Interactive Canvas -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-4 space-y-2">
-        <div class="flex items-center justify-between px-1">
-          <div id="mmActiveTitle" class="text-sm font-bold text-slate-900">Carregando mapa…</div>
-          <div id="mmStatusLabel" class="text-[11px] font-medium text-slate-500">Toque nos nós para recolher/expandir</div>
+      <!-- MODO 1: MAPA VISUAL EM CARDS (FEED CONTÍNUO) -->
+      <div id="mmViewCards" class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div id="mmFilterPills" class="flex flex-wrap gap-2"></div>
+          <div class="flex items-center gap-2 shrink-0">
+            <input id="mmSearchInput" type="search" placeholder="Buscar tema, lei ou pegadinha..." class="w-full sm:w-64 px-3 py-1.5 text-xs bg-white border border-slate-200 text-slate-800 placeholder-slate-400">
+            <span id="mmCountBadge" class="whitespace-nowrap px-2.5 py-1 rounded-full bg-slate-900 text-white text-[11px] font-semibold">10 cards</span>
+          </div>
         </div>
-        <div class="rounded-xl border border-slate-200 bg-slate-50 overflow-hidden relative">
-          <svg id="markmapSvg"></svg>
-          <div id="mmFallbackView" class="hidden p-5 text-xs text-slate-700 leading-relaxed max-h-[460px] overflow-y-auto"></div>
+        <div id="mmVisualCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        <div class="text-center py-4 text-[11px] text-slate-500">
+          Feed contínuo de revisão · Novos cards revisados são adicionados toda noite dentro do corte de <strong>21/12/2026</strong>.
         </div>
       </div>
 
-      <!-- Custom Markdown Editor -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <h3 class="text-sm font-bold text-slate-900">Editor Markdown ao vivo</h3>
-            <p class="text-xs text-slate-500">Cole ou altere tópicos usando <code>#</code>, <code>##</code> e <code>-</code> e clique em Renderizar Mapa.</p>
+      <!-- MODO 2: COLA VISUAL (QUADROS COMPARATIVOS) -->
+      <div id="mmViewCheats" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">Prazos Críticos Cebraspe</h3>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Alta incidência</span>
           </div>
-          <div class="flex gap-2">
-            <button id="btnMmResetPreset" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50">Restaurar modelo</button>
-            <button id="btnMmRenderCustom" type="button" class="text-xs font-bold px-3.5 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white">Renderizar Mapa</button>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-[13px] text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="py-2 pr-3 font-semibold">Tema / Norma</th>
+                  <th class="py-2 pr-3 font-semibold">Prazo</th>
+                  <th class="py-2 font-semibold">Pegadinha / Regra</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="py-2.5 pr-3 font-semibold text-slate-900">Acesso a dados (LGPD, art. 19)</td>
+                  <td class="py-2.5 pr-3 whitespace-nowrap"><span class="font-bold text-blue-700">Imediato</span> ou <span class="font-bold text-blue-700">15 dias</span></td>
+                  <td class="py-2.5">Formato simplificado = imediato; declaração clara e completa = até 15 dias do requerimento.</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-3 font-semibold text-slate-900">Incidente de segurança (Res. 15/2024)</td>
+                  <td class="py-2.5 pr-3 whitespace-nowrap"><span class="font-bold text-rose-700">3 dias úteis</span></td>
+                  <td class="py-2.5">Regra geral para comunicar ANPD e titular (contados do conhecimento); agentes de pequeno porte têm prazo em dobro (6 dias úteis).</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-3 font-semibold text-slate-900">LAI (Lei 12.527/2011)</td>
+                  <td class="py-2.5 pr-3 whitespace-nowrap"><span class="font-bold text-emerald-700">20 dias</span> (+10)</td>
+                  <td class="py-2.5">Acesso imediato se disponível; senão 20 dias, prorrogáveis por mais 10 mediante justificativa expressa. Recurso: 10 dias.</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-3 font-semibold text-slate-900">Lei 9.784/99 (Decisão Adm.)</td>
+                  <td class="py-2.5 pr-3 whitespace-nowrap"><span class="font-bold text-amber-700">30 dias</span> (+30)</td>
+                  <td class="py-2.5">Prazo para decidir após instrução. Recurso administrativo: 10 dias (regra geral) e até 3 instâncias.</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-3 font-semibold text-slate-900">Prescrição na LIA pós-Lei 14.230</td>
+                  <td class="py-2.5 pr-3 whitespace-nowrap"><span class="font-bold text-indigo-700">8 anos</span></td>
+                  <td class="py-2.5">Contados da ocorrência do fato (ou da cessação em infrações permanentes). Prazo intercorrente: 4 anos.</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-3 font-semibold text-slate-900">Transferência internacional (Res. 19/2024)</td>
+                  <td class="py-2.5 pr-3 whitespace-nowrap"><span class="font-bold text-slate-900">Cláusulas-padrão</span></td>
+                  <td class="py-2.5">Adequação das cláusulas contratuais-padrão ao modelo aprovado pela ANPD (12 meses da publicação da resolução).</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
-        <textarea id="mmMarkdownInput" rows="8" class="w-full font-mono text-xs p-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-slate-50 text-slate-800" placeholder="# Título do Mapa&#10;## Tópico 1&#10;- Ponto A&#10;- Ponto B"></textarea>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">Dados Comuns × Sensíveis × Anonimizados</h3>
+            <div class="space-y-2.5 text-xs text-slate-700">
+              <div class="p-3 rounded-xl bg-blue-50 border border-blue-100">
+                <div class="font-bold text-blue-900">Dado Pessoal (Comum)</div>
+                <p class="mt-0.5">Identifica ou torna identificável. <strong>Legítimo interesse</strong> e <strong>execução de contrato</strong> cabem aqui (art. 7º).</p>
+              </div>
+              <div class="p-3 rounded-xl bg-rose-50 border border-rose-100">
+                <div class="font-bold text-rose-900">Dado Pessoal Sensível (art. 5º, II)</div>
+                <p class="mt-0.5">Origem racial/étnica, convicção religiosa, opinião política, saúde, vida sexual, genético ou biométrico. <strong>NÃO cabe legítimo interesse</strong> nem proteção ao crédito (art. 11).</p>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100">
+                <div class="font-bold text-emerald-900">Dado Anonimizado (art. 12)</div>
+                <p class="mt-0.5">Fora da LGPD, <strong>salvo</strong> se o processo de anonimização puder ser revertido com esforços razoáveis. (Pseudonimização continua sendo dado pessoal!)</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">Agentes de Tratamento × Encarregado (DPO)</h3>
+            <div class="space-y-2.5 text-xs text-slate-700">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="font-bold text-slate-900">Controlador</div>
+                <p class="mt-0.5">Toma as decisões referentes ao tratamento. Responde pelos danos (responsabilidade subjetiva ou objetiva conforme debate, atenção ao art. 42) e indica o Encarregado.</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="font-bold text-slate-900">Operador</div>
+                <p class="mt-0.5">Trata em nome do controlador. Responde <strong>solidariamente</strong> se descumprir a lei ou não seguir instruções lícitas do controlador (art. 42, § 1º, I).</p>
+              </div>
+              <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-100">
+                <div class="font-bold text-indigo-900">Encarregado (Res. 18/2024)</div>
+                <p class="mt-0.5">Não é agente de tratamento! Atua como canal entre controlador, titulares e ANPD. Deve ter identidade e contato divulgados publicamente.</p>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
+
+      <!-- MODO AVANÇADO: MARKMAP / EDITOR MARKDOWN (RECOLHIDO) -->
+      <details class="bg-white rounded-2xl border border-slate-200 p-4 group">
+        <summary class="cursor-pointer list-none flex items-center justify-between gap-2 text-xs sm:text-sm font-semibold text-slate-700 hover:text-slate-900">
+          <span>Avançado: Editor Markdown &amp; Árvore Markmap (Exportar SVG)</span>
+          <span class="text-slate-400 group-open:rotate-180 transition-transform">▾</span>
+        </summary>
+        <div class="pt-4 mt-3 border-t border-slate-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="mmPresetPills" class="flex flex-wrap gap-2"></div>
+            <div class="flex flex-wrap gap-1.5">
+              <button id="btnMmZoomIn" type="button" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 transition">+ Zoom</button>
+              <button id="btnMmZoomOut" type="button" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 transition">− Zoom</button>
+              <button id="btnMmFit" type="button" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 transition">Ajustar</button>
+              <button id="btnMmExportSvg" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition">Exportar SVG</button>
+            </div>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50 overflow-hidden relative">
+            <div class="flex items-center justify-between px-3 py-1.5 border-b border-slate-200 text-[11px] text-slate-500">
+              <span id="mmActiveTitle" class="font-semibold text-slate-800">Carregando mapa…</span>
+              <span id="mmStatusLabel">Toque nos nós para expandir</span>
+            </div>
+            <svg id="markmapSvg"></svg>
+            <div id="mmFallbackView" class="hidden p-4 text-xs text-slate-700 leading-relaxed max-h-[380px] overflow-y-auto"></div>
+          </div>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-700">Markdown ao vivo</span>
+              <div class="flex gap-2">
+                <button id="btnMmResetPreset" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50">Restaurar</button>
+                <button id="btnMmRenderCustom" type="button" class="text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white">Renderizar</button>
+              </div>
+            </div>
+            <textarea id="mmMarkdownInput" rows="6" class="w-full font-mono text-xs p-3 rounded-xl border border-slate-300 bg-slate-50 text-slate-800" placeholder="# Título do Mapa&#10;## Tópico 1&#10;- Ponto A"></textarea>
+          </div>
+        </div>
+      </details>
     </section>
 
     <!-- TAB 1: CENTRAL DE CADERNOS -->
@@ -1716,6 +1912,58 @@
         <button type="button" id="btnTourNext" class="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white transition">Próximo →</button>
       </div>
     </div>
+  </div>
+
+  <!-- BOLHA FLUTUANTE LATERAL DO CRONÔMETRO -->
+  <div id="floatingTimerWidget" class="fixed right-4 bottom-5 z-40 flex flex-col items-end gap-2 select-none">
+    <!-- Painel expandido (aparece ao clicar na bolha ou quando está contando) -->
+    <div id="ftExpandedPanel" class="hidden w-64 rounded-2xl border border-white/15 bg-slate-950/90 text-white p-3.5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="ftStatusDot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>
+          <span id="ftModeLabel" class="text-[11px] font-semibold uppercase tracking-wider text-slate-300 truncate">Cronômetro</span>
+        </div>
+        <div class="flex items-center gap-1">
+          <button type="button" id="btnFtOpenTab" title="Abrir aba Cronômetro" class="w-6 h-6 rounded-full hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center text-xs transition">↗</button>
+          <button type="button" id="btnFtCollapse" title="Recolher" class="w-6 h-6 rounded-full hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center text-xs transition">—</button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="relative w-14 h-14 shrink-0">
+          <svg class="w-14 h-14 -rotate-90" viewBox="0 0 48 48">
+            <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="3.5"></circle>
+            <circle id="ftProgressRing" cx="24" cy="24" r="20" fill="none" stroke="#6b62f2" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="125.66" stroke-dashoffset="0"></circle>
+          </svg>
+          <span class="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-slate-200" id="ftPctText">100%</span>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div id="ftDisplay" class="font-mono text-2xl font-bold tracking-tight text-white tabular-nums leading-none">25:00</div>
+          <div id="ftSubLabel" class="text-[11px] text-slate-400 mt-1">Pronto para iniciar</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="btnFtToggle" class="flex-1 py-1.5 rounded-full bg-white text-slate-950 hover:bg-slate-200 text-xs font-semibold transition">Iniciar</button>
+        <button type="button" id="btnFtReset" title="Reiniciar" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition">↺</button>
+      </div>
+
+      <div class="flex items-center gap-1.5 pt-1 border-t border-white/10">
+        <button type="button" data-ft-preset="1500" class="flex-1 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-[11px] font-semibold text-slate-200 transition">25m</button>
+        <button type="button" data-ft-preset="3000" class="flex-1 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-[11px] font-semibold text-slate-200 transition">50m</button>
+        <button type="button" data-ft-preset="18000" class="flex-1 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-[11px] font-semibold text-slate-200 transition">5h</button>
+      </div>
+    </div>
+
+    <!-- Bolha compacta (sempre visível na lateral) -->
+    <button type="button" id="btnFtBubble" aria-label="Abrir cronômetro rápido" class="flex items-center gap-2 px-3.5 py-2.5 rounded-full border border-white/20 bg-slate-950/90 hover:bg-slate-900 text-white shadow-xl transition">
+      <span id="ftBubbleDot" class="w-2 h-2 rounded-full bg-indigo-400 shrink-0"></span>
+      <svg class="w-4 h-4 text-slate-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="12" cy="13" r="8"></circle>
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4l2.5 2.5M9 2h6"></path>
+      </svg>
+      <span id="ftBubbleTime" class="font-mono text-xs font-bold tabular-nums text-white">25:00</span>
+    </button>
   </div>
 
   <script>
@@ -3058,8 +3306,42 @@
         return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
       }
 
+      function updateFloatingTimerUI() {
+        const txt = formatTime(timerSeconds);
+        const ftDisplay = document.getElementById('ftDisplay');
+        const ftBubbleTime = document.getElementById('ftBubbleTime');
+        const ftRing = document.getElementById('ftProgressRing');
+        const ftPctText = document.getElementById('ftPctText');
+        const ftToggle = document.getElementById('btnFtToggle');
+        const ftStatusDot = document.getElementById('ftStatusDot');
+        const ftBubbleDot = document.getElementById('ftBubbleDot');
+        const ftSubLabel = document.getElementById('ftSubLabel');
+        const running = !!timerInterval;
+        const base = Math.max(1, Number(timerInitial) || 1);
+        const pct = Math.max(0, Math.min(1, timerSeconds / base));
+        const circ = 125.66;
+
+        if (ftDisplay) ftDisplay.textContent = txt;
+        if (ftBubbleTime) ftBubbleTime.textContent = txt;
+        if (ftRing) ftRing.style.strokeDashoffset = String((1 - pct) * circ);
+        if (ftPctText) ftPctText.textContent = Math.round(pct * 100) + '%';
+        if (ftToggle) ftToggle.textContent = running ? 'Pausar' : 'Iniciar';
+        if (ftStatusDot) ftStatusDot.classList.toggle('ft-dot-running', running);
+        if (ftBubbleDot) ftBubbleDot.classList.toggle('ft-dot-running', running);
+        if (ftSubLabel) {
+          ftSubLabel.textContent = running ? 'Contando em tempo real' : (timerSeconds === 0 ? 'Tempo encerrado!' : 'Pausado / pronto');
+        }
+        const ov = document.getElementById('profileOverlay');
+        const widget = document.getElementById('floatingTimerWidget');
+        if (widget && ov) {
+          widget.classList.toggle('ft-hidden-on-intro', !ov.classList.contains('hidden'));
+        }
+      }
+
       function renderTimer() {
-        document.getElementById('timerDisplay').textContent = formatTime(timerSeconds);
+        const td = document.getElementById('timerDisplay');
+        if (td) td.textContent = formatTime(timerSeconds);
+        updateFloatingTimerUI();
       }
 
       function beep() {
@@ -3080,6 +3362,9 @@
 
       function startTimer() {
         if (timerInterval) return;
+        if (timerSeconds <= 0) timerSeconds = timerInitial;
+        const panel = document.getElementById('ftExpandedPanel');
+        if (panel) panel.classList.remove('hidden');
         timerInterval = setInterval(() => {
           if (timerSeconds > 0) {
             timerSeconds--;
@@ -3087,10 +3372,12 @@
           } else {
             clearInterval(timerInterval);
             timerInterval = null;
+            renderTimer();
             beep();
             showToast('Tempo encerrado! Faça uma pausa rápida.');
           }
         }, 1000);
+        renderTimer();
       }
 
       function pauseTimer() {
@@ -3098,6 +3385,7 @@
           clearInterval(timerInterval);
           timerInterval = null;
         }
+        updateFloatingTimerUI();
       }
 
       function resetTimer() {
@@ -5463,12 +5751,31 @@
         scheduleTourPosition();
       }
 
+      const GLOBAL_TOUR_DONE_KEY = 'anpd2027_tour_done_global_v1';
+
+      function markTourAsSeen() {
+        try {
+          localStorage.setItem(GLOBAL_TOUR_DONE_KEY, '1');
+          localStorage.setItem(pKey('tour_done_v1'), '1');
+        } catch (e) {}
+      }
+
+      function hasSeenTour() {
+        try {
+          return localStorage.getItem(GLOBAL_TOUR_DONE_KEY) === '1' ||
+                 localStorage.getItem(pKey('tour_done_v1')) === '1';
+        } catch (e) {
+          return true;
+        }
+      }
+
       function startGuidedTour(force) {
         const ov = document.getElementById('profileOverlay');
         if (ov && !ov.classList.contains('hidden')) {
           if (!force) return;
           closeProfileOverlay();
         }
+        markTourAsSeen();
         tourIndex = 0;
         tourActive = true;
         const tOv = document.getElementById('tourOverlay');
@@ -5484,17 +5791,13 @@
         }
         const tOv = document.getElementById('tourOverlay');
         if (tOv) tOv.classList.add('hidden');
-        if (markDone) {
-          try { localStorage.setItem(pKey('tour_done_v1'), '1'); } catch (e) {}
-        }
+        if (markDone) markTourAsSeen();
       }
 
       function maybeLaunchFirstTimeTour() {
-        try {
-          if (!localStorage.getItem(pKey('tour_done_v1'))) {
-            window.setTimeout(() => startGuidedTour(true), 220);
-          }
-        } catch (e) {}
+        if (hasSeenTour()) return;
+        markTourAsSeen();
+        window.setTimeout(() => startGuidedTour(true), 220);
       }
 
       const btnStartTour = document.getElementById('btnStartTour');
@@ -5571,15 +5874,315 @@
           }
         });
 
-        // Roda do mouse rola horizontalmente dentro do dock
+        // Roda do mouse rola horizontalmente de forma fluída dentro do dock
         dock.addEventListener('wheel', (e) => {
           if (dock.scrollWidth <= dock.clientWidth) return;
           if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
             e.preventDefault();
-            dock.scrollLeft += e.deltaY;
+            dock.scrollBy({ left: e.deltaY * 1.1, behavior: 'smooth' });
           }
         }, { passive: false });
       })();
+
+
+      // ---------- MAPAS MENTAIS VISUAIS (OPÇÃO 1) + COLA VISUAL (OPÇÃO 2) ----------
+      const VISUAL_MINDMAPS = [
+        {
+          id: 'lgpd-princ',
+          category: 'LGPD',
+          title: 'LGPD — Princípios, Escopo & Anonimização',
+          source: 'Lei nº 13.709/2018, arts. 1º a 6º, 12 e 13',
+          color: 'blue',
+          mnemonic: 'FAVEP-QS-TNR: Finalidade · Adequação · Necessidade · Livre acesso · Qualidade · Transparência · Segurança · Prevenção · Não discriminação · Responsabilização',
+          branches: [
+            { label: 'Aplicação extraterritorial (art. 3º)', detail: 'Aplica-se a qualquer operação realizada no Brasil, com oferta de bens/serviços ou coleta de dados de indivíduos localizados no Brasil.' },
+            { label: 'Exclusões do art. 4º', detail: 'Uso exclusivamente particular e não econômico, jornalístico, artístico, acadêmico (parcial), segurança pública, defesa nacional e investigação penal.' },
+            { label: 'Anonimizado × Pseudonimizado', detail: 'Anonimizado irreversível fica fora da LGPD (art. 12). Pseudonimizado continua sujeito integralmente à LGPD (art. 13, § 4º).' },
+            { label: 'Boa-fé objetiva', detail: 'Princípio matriz do art. 6º, caput — orienta a interpretação de todos os 10 princípios específicos.' }
+          ],
+          trap: 'Dados tornados manifestamente públicos pelo titular NÃO perdem a proteção dos direitos e princípios da LGPD (art. 7º, § 4º e § 7º).'
+        },
+        {
+          id: 'lgpd-bases',
+          category: 'LGPD',
+          title: 'LGPD — Bases Legais (Art. 7º × Art. 11)',
+          source: 'Lei nº 13.709/2018, arts. 7º, 8º, 10 e 11',
+          color: 'blue',
+          mnemonic: 'Art. 7º = 10 hipóteses (comuns) · Art. 11 = sensíveis (sem legítimo interesse e sem proteção ao crédito)',
+          branches: [
+            { label: 'Dados pessoais comuns (art. 7º)', detail: 'Consentimento, obrigação legal, políticas públicas, pesquisa, execução de contrato, exercício regular de direitos, vida/incolumidade, tutela da saúde, legítimo interesse e proteção ao crédito.' },
+            { label: 'Dados sensíveis (art. 11)', detail: 'Origem racial/étnica, religião, opinião política, filiação sindical, saúde, vida sexual, dado genético ou biométrico vinculado a pessoa natural.' },
+            { label: 'Legítimo interesse (art. 10)', detail: 'Apenas para finalidades legítimas e situações concretas; exige avaliação de impacto (LIA/balanceamento) e NÃO vale para dados sensíveis.' },
+            { label: 'Consentimento (art. 8º)', detail: 'Deve ser livre, informado, inequívoco e para finalidade determinada. Ônus da prova cabe ao controlador; revogação é gratuita e facilitada.' }
+          ],
+          trap: 'Proteção ao crédito (art. 7º, X) e legítimo interesse (art. 7º, IX) NÃO autorizam tratamento de dados pessoais sensíveis!'
+        },
+        {
+          id: 'lgpd-dir',
+          category: 'LGPD',
+          title: 'LGPD — Direitos do Titular, Responsabilidade & Sanções',
+          source: 'Lei nº 13.709/2018, arts. 18, 19, 42–45 e 52',
+          color: 'blue',
+          mnemonic: 'Acesso = Imediato (simplificado) ou 15 dias (completo) · Multa simples = até 2% (teto R$ 50 mi)',
+          branches: [
+            { label: 'Direitos do titular (art. 18)', detail: 'Confirmação, acesso, correção, anonimização/bloqueio/eliminação, portabilidade, informação sobre compartilhamento e revogação do consentimento.' },
+            { label: 'Decisões automatizadas (art. 20)', detail: 'Direito à revisão (não exige obrigatoriamente revisão por pessoa natural após Lei 13.853/2019 — cuidado!).' },
+            { label: 'Responsabilidade (arts. 42 e 43)', detail: 'Excludentes: não realizou o tratamento, não houve violação à legislação ou culpa exclusiva do titular/terceiro.' },
+            { label: 'Sanções administrativas (art. 52)', detail: 'Advertência, multa simples (até 2% do faturamento no Brasil, teto R$ 50 mi), multa diária, publicização, bloqueio e eliminação.' }
+          ],
+          trap: 'A Lei 13.853/2019 retirou a exigência de revisão exclusivamente por "pessoa natural" no art. 20 da LGPD — pegadinha clássica do Cebraspe!'
+        },
+        {
+          id: 'res-2-4-15',
+          category: 'Resoluções ANPD',
+          title: 'Resoluções ANPD nº 2, 4 e 15',
+          source: 'Res. CD/ANPD nº 2/2022, nº 4/2023 e nº 15/2024',
+          color: 'indigo',
+          mnemonic: '2 = Pequeno Porte · 4 = Dosimetria · 15 = Incidentes (3 dias úteis / 6 dias úteis)',
+          branches: [
+            { label: 'Res. 2/2022 (Pequeno Porte)', detail: 'Dispensa de indicar Encarregado (mas deve manter canal de comunicação) e prazo em dobro para diversas obrigações.' },
+            { label: 'Res. 4/2023 (Dosimetria)', detail: 'Classifica infrações em leve, média e grave. Critérios: gravidade, boa-fé, vantagem auferida, cooperação e reincidência.' },
+            { label: 'Res. 15/2024 (Incidentes)', detail: 'Comunicar ANPD e titulares em 3 dias úteis quando houver risco ou dano relevante. Pequeno porte: 6 dias úteis.' },
+            { label: 'Registro interno (Res. 15)', detail: 'Controlador deve manter registro de incidentes de segurança por no mínimo 5 anos, mesmo os não comunicados.' }
+          ],
+          trap: 'A dispensa do Encarregado na Res. 2/2022 NÃO beneficia agentes que realizam tratamento de alto risco (salvo exceções expressas).'
+        },
+        {
+          id: 'res-18-19-36',
+          category: 'Resoluções ANPD',
+          title: 'Resoluções ANPD nº 18, 19 e 36/2026',
+          source: 'Res. CD/ANPD nº 18/2024, nº 19/2024 e nº 36/2026',
+          color: 'indigo',
+          mnemonic: '18 = Encarregado (DPO) · 19 = Transferência Internacional · 36/2026 = expressa no edital',
+          branches: [
+            { label: 'Res. 18/2024 (Encarregado)', detail: 'Pode ser pessoa natural ou jurídica, interna ou externa. Não exige inscrição em conselho nem certificação obrigatória.' },
+            { label: 'Conflito de interesses (Res. 18)', detail: 'Vedado acumular função de decisão estratégica sobre o tratamento com a função de Encarregado quando gerar conflito.' },
+            { label: 'Res. 19/2024 (Transf. Internacional)', detail: 'Mecanismos: decisão de adequação, cláusulas-padrão contratuais, cláusulas específicas e normas corporativas globais.' },
+            { label: 'Res. 36/2026 (Corte do edital)', detail: 'Previsão expressa no Edital nº 1/2026 (itens 16.32 e 16.33) — estude dentro do recorte cobrável em prova.' }
+          ],
+          trap: 'O Encarregado (DPO) NÃO é agente de tratamento e NÃO responde pessoalmente pelas violações do controlador no âmbito da LGPD.'
+        },
+        {
+          id: 'eca-digital',
+          category: 'ECA Digital & Marco Civil',
+          title: 'ECA Digital — Lei nº 15.211/2025',
+          source: 'Lei nº 15.211/2025 (vigência conforme edital)',
+          color: 'emerald',
+          mnemonic: 'Melhor interesse desde a concepção · Aferição etária proporcional · Sem perfilamento comercial',
+          branches: [
+            { label: 'Princípio da proteção integral', detail: 'Produtos e serviços digitais acessíveis a crianças e adolescentes devem priorizar privacidade, segurança e melhor interesse desde o design.' },
+            { label: 'Aferição etária', detail: 'Adoção de mecanismos confiáveis e proporcionais de verificação de idade para impedir acesso a conteúdos inadequados.' },
+            { label: 'Vedação de perfilamento', detail: 'Restrições severas à publicidade direcionada baseada em perfilamento comportamental de crianças e adolescentes.' },
+            { label: 'Fiscalização e cooperação', detail: 'Articulação entre ANPD, órgãos de proteção da infância e plataformas digitais.' }
+          ],
+          trap: 'Não basta simples autodeclaração em serviços de alto risco para menores: a norma exige mecanismos proporcionais e confiáveis.'
+        },
+        {
+          id: 'mci-stf',
+          category: 'ECA Digital & Marco Civil',
+          title: 'Marco Civil & Decretos 12.975 e 12.976/2026',
+          source: 'Lei nº 12.965/2014 · Dec. 12.975 e 12.976/2026 · Temas 987/533 STF',
+          color: 'emerald',
+          mnemonic: 'Conexão = 1 ano · Aplicação = 6 meses · Art. 19 pós-STF (embargos 18/06/2026)',
+          branches: [
+            { label: 'Guarda de registros (MCI)', detail: 'Provedor de CONEXÃO: 1 ano (art. 13). Provedor de APLICAÇÃO: 6 meses (art. 15). Ambas sob sigilo.' },
+            { label: 'Exceção de notificação extrajudicial', detail: 'Conteúdo de nudez/atos sexuais sem consentimento (art. 21): responsabilidade subsidiária após notificação direta.' },
+            { label: 'Art. 19 pós-STF (Temas 987 e 533)', detail: 'STF definiu parâmetros constitucionais de responsabilidade de plataformas e dever de cuidado (revisar com atenção no Caderno 02!).' },
+            { label: 'Decretos 12.975 e 12.976/2026', detail: 'Atualizações regulamentares vigentes até o corte temporal de 21/12/2026.' }
+          ],
+          trap: 'Cuidado clássico: quem guarda registro por 1 ANO é o provedor de CONEXÃO (não o de aplicação, que guarda por 6 meses).'
+        },
+        {
+          id: 'adm-lai-9784',
+          category: 'Administrativo & LAI',
+          title: 'LAI & Processo Administrativo Federal',
+          source: 'Lei nº 12.527/2011 · Lei nº 9.784/1999',
+          color: 'amber',
+          mnemonic: 'LAI: 20+10 dias | Sigilo: 25 / 15 / 5 anos · Lei 9.784: 30+30 dias | Decadência: 5 anos',
+          branches: [
+            { label: 'LAI — Prazos e sigilos', detail: 'Resposta imediata ou em até 20 (+10) dias. Recurso: 10 dias. Graus de sigilo: ultrassecreta (25a), secreta (15a) e reservada (5a).' },
+            { label: 'LAI — Informações pessoais', detail: 'Acesso restrito pelo prazo máximo de 100 anos da data de produção, independentemente de classificação de sigilo (art. 31).' },
+            { label: 'Lei 9.784/99 — Decisão e recursos', detail: 'Decidir em 30 (+30) dias após instrução. Recurso administrativo: 10 dias; tramitação máxima por 3 instâncias.' },
+            { label: 'Anulação (art. 54, Lei 9.784)', detail: 'Direito da Administração de anular atos favoráveis decai em 5 anos, salvo comprovada má-fé.' }
+          ],
+          trap: 'Informações pessoais na LAI (art. 31) têm restrição de até 100 anos independentemente de classificação em grau de sigilo.'
+        },
+        {
+          id: 'lia-govdig',
+          category: 'Administrativo & LAI',
+          title: 'Improbidade pós-STF & Governo Digital',
+          source: 'Lei nº 8.429/92 (pós-14.230/2021) · Lei nº 14.129/2021',
+          color: 'amber',
+          mnemonic: 'LIA = só DOLO específico · Prescrição: 8 anos (intercorrente: 4 anos)',
+          branches: [
+            { label: 'Fim da modalidade culposa', detail: 'Todos os atos de improbidade (arts. 9º, 10 e 11) exigem DOLO específico (vontade livre e consciente de alcançar o ilícito).' },
+            { label: 'Art. 11 — Rol taxativo', detail: 'Atos contra os princípios da Administração passaram a ter rol taxativo após a Lei 14.230/2021.' },
+            { label: 'Prescrição (art. 23)', detail: '8 anos da ocorrência do fato (ou cessação se permanente). Prazo intercorrente: metade (4 anos).' },
+            { label: 'Governo Digital (Lei 14.129/2021)', detail: 'Desburocratização, autoatendimento, identificação única (gov.br), interoperabilidade e transparência ativa.' }
+          ],
+          trap: 'O STF (ARE 843.989) vedou a retroatividade benéfica da prescrição da Lei 14.230/2021 a processos já em curso antes dela.'
+        },
+        {
+          id: 'const-ec115',
+          category: 'Constitucional',
+          title: 'Constitucional — EC 115/2022 & Remédios',
+          source: 'CF/88, arts. 5º LXXII/LXXIX, 21 XXVI e 22 XXX',
+          color: 'rose',
+          mnemonic: 'Art. 5º LXXIX (direito) · Art. 21 XXVI (organizar/fiscalizar) · Art. 22 XXX (legislar)',
+          branches: [
+            { label: 'Art. 5º, LXXIX (EC 115/2022)', detail: 'Elevou a proteção de dados pessoais (inclusive meios digitais) a direito fundamental autônomo.' },
+            { label: 'Art. 21, XXVI (Exclusiva da União)', detail: 'Organizar e fiscalizar a proteção e o tratamento de dados pessoais, nos termos da lei (exercida pela ANPD).' },
+            { label: 'Art. 22, XXX (Privativa Legislativa)', detail: 'Compete privativamente à União legislar sobre proteção e tratamento de dados pessoais (delegável por LC).' },
+            { label: 'Habeas Data (art. 5º, LXXII)', detail: 'Assegura conhecimento/retificação de informações relativas ao impetrante em bancos de entidades governamentais ou de caráter público.' }
+          ],
+          trap: 'Habeas Data exige prévia recusa administrativa (Súmula 2 do STJ) — não é cabível para obter certidão comum (isso é Mandado de Segurança).'
+        }
+      ];
+
+      const MM_COLOR_MAP = {
+        blue: { badge: 'bg-blue-100 text-blue-800 border-blue-200', dot: 'bg-blue-500' },
+        indigo: { badge: 'bg-indigo-100 text-indigo-800 border-indigo-200', dot: 'bg-indigo-500' },
+        emerald: { badge: 'bg-emerald-100 text-emerald-800 border-emerald-200', dot: 'bg-emerald-500' },
+        amber: { badge: 'bg-amber-100 text-amber-800 border-amber-200', dot: 'bg-amber-500' },
+        rose: { badge: 'bg-rose-100 text-rose-800 border-rose-200', dot: 'bg-rose-500' }
+      };
+
+      let mmActiveCategory = 'Todos';
+
+      function renderVisualMindmaps() {
+        const pillsEl = document.getElementById('mmFilterPills');
+        const gridEl = document.getElementById('mmVisualCardsGrid');
+        if (!pillsEl || !gridEl) return;
+        const cats = ['Todos', ...Array.from(new Set(VISUAL_MINDMAPS.map(m => m.category)))];
+        pillsEl.innerHTML = cats.map(c => {
+          const active = c === mmActiveCategory;
+          return '<button type="button" data-mm-cat="' + c + '" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition border ' +
+            (active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100') +
+            '">' + c + '</button>';
+        }).join('');
+        pillsEl.querySelectorAll('button[data-mm-cat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            mmActiveCategory = btn.dataset.mmCat;
+            const mmSearchEl = document.getElementById('mmSearchInput');
+      if (mmSearchEl) mmSearchEl.addEventListener('input', () => renderVisualMindmaps());
+      renderVisualMindmaps();
+          });
+        });
+
+        const qEl = document.getElementById('mmSearchInput');
+        const q = qEl ? qEl.value.trim().toLowerCase() : '';
+        const list = VISUAL_MINDMAPS.filter(m => {
+          if (mmActiveCategory !== 'Todos' && m.category !== mmActiveCategory) return false;
+          if (!q) return true;
+          const hay = (m.title + ' ' + m.category + ' ' + (m.source || '') + ' ' + m.mnemonic + ' ' + m.trap + ' ' + m.branches.map(b => b.label + ' ' + b.detail).join(' ')).toLowerCase();
+          return hay.includes(q);
+        });
+        const cntEl = document.getElementById('mmCountBadge');
+        if (cntEl) cntEl.textContent = list.length + (list.length === 1 ? ' card' : ' cards');
+        gridEl.innerHTML = list.map(m => {
+          const col = MM_COLOR_MAP[m.color] || MM_COLOR_MAP.blue;
+          const branchesHtml = m.branches.map(b =>
+            '<li class="relative pl-4 py-1.5 border-l-2 border-slate-200">' +
+              '<span class="absolute -left-[5px] top-3 w-2 h-2 rounded-full ' + col.dot + '"></span>' +
+              '<div class="text-xs font-bold text-slate-900">' + b.label + '</div>' +
+              '<div class="text-xs text-slate-600 leading-relaxed mt-0.5">' + b.detail + '</div>' +
+            '</li>'
+          ).join('');
+          return '<div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<div>' +
+                '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ' + col.badge + '">' + m.category + '</span>' +
+                '<h3 class="text-base font-bold text-slate-900 mt-1.5">' + m.title + '</h3>' +
+              '</div>' +
+            '</div>' +
+            '<div class="text-[11px] font-medium text-indigo-800 bg-indigo-50 border border-indigo-100 rounded-xl px-3 py-2">' +
+              '<strong>Mnemônico:</strong> ' + m.mnemonic +
+            '</div>' +
+            '<ul class="space-y-1 ml-1">' + branchesHtml + '</ul>' +
+            '<div class="text-[11px] text-rose-900 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">' +
+              '<strong>⚠ Pegadinha Cebraspe:</strong> ' + m.trap +
+            '</div>' +
+            '<div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500">' +
+              '<span><strong>Base:</strong> ' + (m.source || 'Edital nº 1/2026') + '</span>' +
+              '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">Revisado · 21/12/2026</span>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      const btnMmTabCards = document.getElementById('btnMmTabCards');
+      const btnMmTabCheats = document.getElementById('btnMmTabCheats');
+      const mmViewCards = document.getElementById('mmViewCards');
+      const mmViewCheats = document.getElementById('mmViewCheats');
+      function setMmMode(mode) {
+        const isCards = mode === 'cards';
+        if (mmViewCards) mmViewCards.classList.toggle('hidden', !isCards);
+        if (mmViewCheats) mmViewCheats.classList.toggle('hidden', isCards);
+        if (btnMmTabCards) {
+          btnMmTabCards.className = isCards
+            ? 'px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-950 transition'
+            : 'px-4 py-1.5 rounded-full text-xs font-semibold text-white/80 hover:text-white transition';
+        }
+        if (btnMmTabCheats) {
+          btnMmTabCheats.className = !isCards
+            ? 'px-4 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-950 transition'
+            : 'px-4 py-1.5 rounded-full text-xs font-semibold text-white/80 hover:text-white transition';
+        }
+      }
+      if (btnMmTabCards) btnMmTabCards.addEventListener('click', () => setMmMode('cards'));
+      if (btnMmTabCheats) btnMmTabCheats.addEventListener('click', () => setMmMode('cheats'));
+      renderVisualMindmaps();
+
+      // ---------- BOLHA LATERAL DO CRONÔMETRO (EVENTOS) ----------
+      const btnFtBubble = document.getElementById('btnFtBubble');
+      const ftExpandedPanel = document.getElementById('ftExpandedPanel');
+      const btnFtCollapse = document.getElementById('btnFtCollapse');
+      const btnFtOpenTab = document.getElementById('btnFtOpenTab');
+      const btnFtToggle = document.getElementById('btnFtToggle');
+      const btnFtReset = document.getElementById('btnFtReset');
+
+      if (btnFtBubble && ftExpandedPanel) {
+        btnFtBubble.addEventListener('click', () => {
+          ftExpandedPanel.classList.toggle('hidden');
+          updateFloatingTimerUI();
+        });
+      }
+      if (btnFtCollapse && ftExpandedPanel) {
+        btnFtCollapse.addEventListener('click', () => ftExpandedPanel.classList.add('hidden'));
+      }
+      if (btnFtOpenTab) {
+        btnFtOpenTab.addEventListener('click', () => switchTab('timer'));
+      }
+      if (btnFtToggle) {
+        btnFtToggle.addEventListener('click', () => {
+          if (timerInterval) pauseTimer();
+          else startTimer();
+        });
+      }
+      if (btnFtReset) {
+        btnFtReset.addEventListener('click', () => resetTimer());
+      }
+      document.querySelectorAll('[data-ft-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const secs = Number(btn.dataset.ftPreset) || 1500;
+          pauseTimer();
+          timerInitial = secs;
+          timerSeconds = secs;
+          const lbl = document.getElementById('timerLabel');
+          const ftMode = document.getElementById('ftModeLabel');
+          const name = secs >= 18000 ? 'Prova (5h)' : (secs >= 3000 ? 'Bloco Longo (50m)' : 'Pomodoro (25m)');
+          if (lbl) lbl.textContent = name;
+          if (ftMode) ftMode.textContent = name;
+          renderTimer();
+        });
+      });
+      // Sincroniza visibilidade da bolha ao fechar a tela inicial
+      const origCloseOv = typeof closeProfileOverlay === 'function' ? closeProfileOverlay : null;
+      const obsOv = document.getElementById('profileOverlay');
+      if (obsOv && window.MutationObserver) {
+        new MutationObserver(() => updateFloatingTimerUI()).observe(obsOv, { attributes: true, attributeFilter: ['class'] });
+      }
+      updateFloatingTimerUI();
 
       // Abre a tela "Quem está estudando?" ao carregar o app
       openProfileOverlay();
