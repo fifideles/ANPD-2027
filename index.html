@@ -1170,12 +1170,79 @@
       color: #fde68a !important;
     }
     /* Filtros ativos / botões escuros dentro de main no modo escuro */
+    /* Blocos escuros (div.bg-slate-900) permanecem escuros e elegantes no modo escuro */
     html[data-theme="dark"] main .bg-slate-900 {
-      background-color: #f1f5f9 !important;
-      color: #0a0a0a !important;
+      background-color: #14181e !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      color: #f1f5f9 !important;
     }
     html[data-theme="dark"] main .bg-slate-900.text-white {
-      color: #0a0a0a !important;
+      color: #f1f5f9 !important;
+    }
+    html[data-theme="dark"] main .bg-slate-900 .text-slate-200,
+    html[data-theme="dark"] main .bg-slate-900 .text-slate-300 {
+      color: #cbd5e1 !important;
+    }
+    html[data-theme="dark"] main .bg-slate-900 .text-amber-300 {
+      color: #fcd34d !important;
+    }
+    html[data-theme="dark"] main button.bg-slate-900 {
+      background-color: #2b313a !important;
+      border: 1px solid rgba(255, 255, 255, 0.18) !important;
+      color: #f8fafc !important;
+    }
+    html[data-theme="dark"] main button.bg-slate-900:hover {
+      background-color: #363e4a !important;
+    }
+
+    /* Fundos pastel com opacidade (ex.: bg-blue-50/70, bg-emerald-50/70, bg-amber-50/70, bg-violet-50/70) */
+    html[data-theme="dark"] main [class*="bg-blue-50"],
+    html[data-theme="dark"] main [class*="bg-sky-50"] {
+      background-color: rgba(23, 45, 71, 0.72) !important;
+      border-color: rgba(96, 165, 250, 0.34) !important;
+      color: #e2e8f0 !important;
+    }
+    html[data-theme="dark"] main [class*="bg-emerald-50"],
+    html[data-theme="dark"] main [class*="bg-green-50"],
+    html[data-theme="dark"] main [class*="bg-teal-50"] {
+      background-color: rgba(6, 56, 36, 0.70) !important;
+      border-color: rgba(52, 211, 153, 0.34) !important;
+      color: #e2e8f0 !important;
+    }
+    html[data-theme="dark"] main [class*="bg-amber-50"],
+    html[data-theme="dark"] main [class*="bg-yellow-50"],
+    html[data-theme="dark"] main [class*="bg-orange-50"] {
+      background-color: rgba(66, 48, 12, 0.72) !important;
+      border-color: rgba(251, 191, 36, 0.34) !important;
+      color: #fef3c7 !important;
+    }
+    html[data-theme="dark"] main [class*="bg-purple-50"],
+    html[data-theme="dark"] main [class*="bg-violet-50"],
+    html[data-theme="dark"] main [class*="bg-indigo-50"] {
+      background-color: rgba(46, 30, 74, 0.72) !important;
+      border-color: rgba(167, 139, 250, 0.34) !important;
+      color: #ede9fe !important;
+    }
+    html[data-theme="dark"] main [class*="bg-rose-50"],
+    html[data-theme="dark"] main [class*="bg-red-50"] {
+      background-color: rgba(74, 18, 26, 0.72) !important;
+      border-color: rgba(248, 113, 113, 0.34) !important;
+      color: #fee2e2 !important;
+    }
+    html[data-theme="dark"] main [class*="bg-slate-50"] {
+      background-color: rgba(26, 30, 36, 0.85) !important;
+      border-color: rgba(255, 255, 255, 0.12) !important;
+      color: #e2e8f0 !important;
+    }
+    /* Garantir texto interno sempre nítido nos cards semânticos escuros */
+    html[data-theme="dark"] main [class*="bg-blue-50"] p,
+    html[data-theme="dark"] main [class*="bg-emerald-50"] p,
+    html[data-theme="dark"] main [class*="bg-amber-50"] p,
+    html[data-theme="dark"] main [class*="bg-purple-50"] p,
+    html[data-theme="dark"] main [class*="bg-violet-50"] p,
+    html[data-theme="dark"] main [class*="bg-indigo-50"] p,
+    html[data-theme="dark"] main [class*="bg-rose-50"] p {
+      color: #e2e8f0 !important;
     }
     /* Inputs legíveis no modo escuro */
     html[data-theme="dark"] main input,
@@ -6716,6 +6783,67 @@
             { label: 'Interface com o CDC', detail: 'Em relações de consumo, o art. 45 da LGPD preserva a incidência das regras de responsabilidade objetiva do CDC (art. 14).' }
           ],
           trap: 'Não generalize "todo vazamento gera dano moral presumido" nem "todo vazamento exige prova": o Cebraspe cobra exatamente a distinção entre dado comum e sensível!'
+        }
+        ,
+        {
+          id: 'lgpd-poder-publico',
+          category: 'LGPD',
+          title: 'LGPD — Poder Público (Arts. 23 a 30)',
+          source: 'Lei nº 13.709/2018, arts. 23 a 30 e art. 52, § 3º',
+          color: 'blue',
+          mnemonic: 'Estatal Concorrencial = Privado · Política Pública = Poder Público · Sem Multa (art. 52, § 3º)',
+          branches: [
+            { label: 'Requisitos do art. 23', detail: 'Finalidade pública, interesse público e execução de competências legais. Exige publicidade das hipóteses, previsão legal/regulatória e indicação de Encarregado.' },
+            { label: 'Estatais (art. 24)', detail: 'Empresas públicas e SEMs em regime de concorrência (art. 173, CF) seguem regime privado; quando operacionalizam políticas públicas, seguem regime de Poder Público.' },
+            { label: 'Compartilhamento (arts. 25 e 26)', detail: 'Dados em formato interoperável e estruturado. Vedada transferência a entidades privadas, salvo exceções legais (art. 26, § 1º — ex.: execução descentralizada de atividade pública).' },
+            { label: 'Sanções ao Poder Público (art. 52, § 3º)', detail: 'Órgãos públicos NÃO sofrem multa simples ou multa diária — sujeitam-se a advertência, publicização, bloqueio, eliminação e suspensão/proibição.' }
+          ],
+          trap: 'Atenção: o Cebraspe adora afirmar que a ANPD pode aplicar multa pecuniária de até 2% a ministérios e autarquias — ERRADO (art. 52, § 3º, LGPD).'
+        },
+        {
+          id: 'res-1-2021-pas',
+          category: 'Resoluções ANPD',
+          title: 'Res. CD/ANPD nº 1/2021 — Fiscalização & PAS',
+          source: 'Resolução CD/ANPD nº 1, de 28/10/2021',
+          color: 'indigo',
+          mnemonic: 'Preventivo = Monitorar · Orientar · Atuar | PAS = 10 dias úteis (defesa e recurso)',
+          branches: [
+            { label: 'Três frentes preventivas', detail: 'Atividade de monitoramento, orientação e atuação preventiva — foco em conformidade gradual antes de acionar a via repressiva.' },
+            { label: 'Requerimentos (art. 4º, VI)', detail: 'Abrangem petição de titular (requer contato prévio com o controlador) e denúncia. Admite-se atuação proativa (temática) ou reativa.' },
+            { label: 'Defesa e alegações no PAS', detail: 'No Processo Administrativo Sancionador, o autuado dispõe de 10 dias úteis para apresentar defesa contra o auto de infração.' },
+            { label: 'Recurso administrativo', detail: 'Prazo de 10 dias úteis para interpor recurso ao Conselho Diretor da ANPD (última instância administrativa).' }
+          ],
+          trap: 'Não confunda: o prazo para comunicar incidente na Res. 15/2024 é de 3 dias úteis (6 para pequeno porte), enquanto defesa e recurso na Res. 1/2021 são em 10 dias úteis.'
+        },
+        {
+          id: 'adm-etica-conflito',
+          category: 'Administrativo & LAI',
+          title: 'Ética Pública & Conflito de Interesses',
+          source: 'Decreto nº 1.171/1994 · Lei nº 12.813/2013, arts. 2º, 4º, 6º e 12',
+          color: 'amber',
+          mnemonic: 'Dec. 1.171 = só CENSURA · Lei 12.813 = Quarentena 6 meses + Sigilo eterno',
+          branches: [
+            { label: 'Decreto nº 1.171/1994', detail: 'Código de Ética do servidor civil federal: regras deontológicas, deveres e vedações. A única penalidade aplicável pela Comissão de Ética é a CENSURA.' },
+            { label: 'Conflito pós-cargo (art. 6º, Lei 12.813)', detail: 'Inciso I: proibido, A QUALQUER TEMPO, divulgar ou usar informação privilegiada. Inciso II: impedimento (quarentena) de 6 meses após deixar o cargo.' },
+            { label: 'Independência de dano (art. 4º, § 2º)', detail: 'A configuração de conflito de interesses independe de lesão ao patrimônio público ou de recebimento de vantagem/ganho pelo agente.' },
+            { label: 'Enquadramento sancionador (art. 12)', detail: 'A prática dos arts. 5º e 6º configura improbidade administrativa (art. 11 da Lei 8.429/92), sem afastar a Lei 8.112/90.' }
+          ],
+          trap: 'Comissão de Ética do Decreto nº 1.171/1994 NÃO aplica advertência, suspensão ou demissão — apenas censura fundamentada!'
+        },
+        {
+          id: 'const-resp-civil-estado',
+          category: 'Constitucional',
+          title: 'Responsabilidade Civil do Estado (Art. 37, § 6º)',
+          source: 'CF/88, art. 37, § 6º · STF Tema 940',
+          color: 'rose',
+          mnemonic: 'Estado = Objetiva (Risco Administrativo) · Agente (regresso) = Subjetiva (dolo/culpa)',
+          branches: [
+            { label: 'Regra objetiva', detail: 'Pessoas jurídicas de direito público e de direito privado prestadoras de serviço público respondem objetivamente pelos danos que seus agentes, nessa qualidade, causarem.' },
+            { label: 'Teoria do risco administrativo', detail: 'Dispensa prova de culpa/dolo para a vítima, mas ADMITE excludentes: culpa exclusiva da vítima, caso fortuito/força maior e fato exclusivo de terceiro.' },
+            { label: 'Ação de regresso', detail: 'O Estado tem direito de regresso contra o agente causador do dano apenas em casos de DOLO ou CULPA (responsabilidade subjetiva).' },
+            { label: 'Dupla garantia (Tema 940/STF)', detail: 'A ação de indenização deve ser ajuizada contra o Estado (ou prestadora de serviço público), e NÃO diretamente contra o agente público.' }
+          ],
+          trap: 'Empresas públicas e SEMs que exploram atividade econômica (não prestadoras de serviço público) NÃO respondem objetivamente pelo art. 37, § 6º da CF/88.'
         }
       ];
 
