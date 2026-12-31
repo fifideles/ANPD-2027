@@ -6844,6 +6844,66 @@
             { label: 'Dupla garantia (Tema 940/STF)', detail: 'A ação de indenização deve ser ajuizada contra o Estado (ou prestadora de serviço público), e NÃO diretamente contra o agente público.' }
           ],
           trap: 'Empresas públicas e SEMs que exploram atividade econômica (não prestadoras de serviço público) NÃO respondem objetivamente pelo art. 37, § 6º da CF/88.'
+        },
+        {
+          id: 'lgpd-ripd-seguranca',
+          category: 'LGPD',
+          title: 'RIPD, Segurança e Privacidade desde a Concepção',
+          source: 'Lei nº 13.709/2018 (LGPD), arts. 38 e 46 a 49',
+          color: 'blue',
+          mnemonic: 'RIPD = Alto risco (ANPD pode exigir) · Segurança = antes, durante e APÓS o término',
+          branches: [
+            { label: 'RIPD (art. 38)', detail: 'A ANPD PODERÁ determinar ao controlador a elaboração do Relatório de Impacto, inclusive para dados sensíveis. Conteúdo mínimo: tipos de dados, metodologia de coleta/segurança e medidas de mitigação.' },
+            { label: 'Privacy by Design (art. 46, § 2º)', detail: 'Medidas técnicas e administrativas aptas a proteger os dados devem ser observadas desde a fase de concepção do produto ou serviço até a sua execução.' },
+            { label: 'Pós-término (art. 47)', detail: 'Os agentes de tratamento e qualquer outra pessoa que intervenha em uma das fases obrigam-se a garantir a segurança da informação MESMO APÓS o término do tratamento.' },
+            { label: 'Sistemas estruturados (art. 49)', detail: 'Os sistemas utilizados para tratamento devem ser estruturados de modo a atender aos requisitos de segurança, padrões de boas práticas e governança.' }
+          ],
+          trap: 'Pegadinha clássica Cebraspe: dizer que o dever de segurança cessa com o encerramento do tratamento (ERRADO — art. 47) ou que a ANPD é obrigada a exigir RIPD em todo tratamento (ERRADO — é faculdade em casos de risco).'
+        },
+        {
+          id: 'lgpd-criancas-pesquisa',
+          category: 'LGPD',
+          title: 'Crianças, Adolescentes e Estudos em Saúde Pública',
+          source: 'Lei nº 13.709/2018 (LGPD), arts. 13 e 14',
+          color: 'emerald',
+          mnemonic: 'Art. 14 § 3º = Uso único · Sem armazenamento · JAMAIS repassado a terceiros',
+          branches: [
+            { label: 'Consentimento (art. 14, § 1º)', detail: 'O tratamento de dados pessoais de crianças exige consentimento específico e em destaque dado por PELO MENOS UM dos pais ou pelo responsável legal.' },
+            { label: 'Exceção emergencial (§ 3º)', detail: 'Dispensa consentimento quando necessária para contatar pais/responsável ou para proteção da criança: uso uma única vez, SEM armazenamento e proibição absoluta de repasse a terceiros.' },
+            { label: 'Jogos e aplicações (§ 4º)', detail: 'Controladores NÃO podem condicionar a participação de crianças em jogos ou aplicações de internet ao fornecimento de dados além do estritamente necessário.' },
+            { label: 'Pesquisa em saúde (art. 13)', detail: 'Na realização de estudos em saúde pública, órgãos de pesquisa devem garantir a anonimização SEMPRE QUE POSSÍVEL, vedada a transferência a terceiros.' }
+          ],
+          trap: 'Cebraspe costuma afirmar que órgãos de pesquisa devem anonimizar dados "em qualquer hipótese" (ERRADO — é "sempre que possível") ou que dados emergenciais de crianças podem ser repassados a terceiros (ERRADO — art. 14, § 3º).'
+        },
+        {
+          id: 'adm-atos-extincao',
+          category: 'Administrativo & LAI',
+          title: 'Atos Administrativos: Atributos e Extinção',
+          source: 'CF/88 · Lei nº 9.784/1999, arts. 53–55 · Súmulas 346 e 473 STF',
+          color: 'amber',
+          mnemonic: 'P·A·T·I = Presunção, Autoexecutoriedade, Tipicidade, Imperatividade',
+          branches: [
+            { label: 'Anulação vs. Revogação', detail: 'Anulação: vício de legalidade, efeitos ex tunc (Administração ou Judiciário). Revogação: mérito (conveniência/oportunidade), efeitos ex nunc (somente Administração).' },
+            { label: 'Decadência (art. 54)', detail: 'O direito da Administração de anular atos favoráveis aos destinatários decai em 5 ANOS, salvo comprovada má-fé. Para atos de efeitos patrimoniais contínuos, conta-se do 1º pagamento.' },
+            { label: 'Outras formas de extinção', detail: 'Cassação (descumprimento de condição pelo beneficiário); Caducidade (norma superveniente torna o ato incompatível); Contraposição (ato novo de competência diversa com efeito oposto).' },
+            { label: 'Convalidação (art. 55)', detail: 'Permitida para vícios sanáveis (forma não essencial e competência não exclusiva), desde que não acarrete lesão ao interesse público nem prejuízo a terceiros.' }
+          ],
+          trap: 'Judiciário NÃO revoga atos administrativos válidos de outro Poder (apenas anula atos ilegais). Já a cassação decorre de culpa/inadimplemento superveniente do particular — não de ilegalidade originária!'
+        },
+        {
+          id: 'adm-agentes-8112',
+          category: 'Administrativo & LAI',
+          title: 'Servidores Públicos (Lei nº 8.112/1990): Provimento e PAD',
+          source: 'Lei nº 8.112/1990, arts. 8º, 24–29, 127 e 142',
+          color: 'indigo',
+          mnemonic: 'Prescrição PAD: 5 anos (demissão/cassação) · 2 anos (suspensão) · 180 dias (advertência)',
+          branches: [
+            { label: 'Formas de provimento (art. 8º)', detail: 'Originário: nomeação. Derivados: promoção, readaptação (limitação física/mental), reversão (aposentado), aproveitamento (disponibilidade), reintegração (demissão invalidada) e recondução (retorno ao cargo anterior).' },
+            { label: 'Reintegração vs. Recondução', detail: 'Reintegração = retorno de servidor estável demitido após anulação administrativa/judicial. Recondução = retorno do estável ao cargo anterior por inabilitação em estágio ou reintegração do anterior ocupante.' },
+            { label: 'Prescrição do PAD (art. 142)', detail: 'Corre da data em que o fato se tornou CONHECIDO. Prazos: 5 anos (demissão/cassação/destituição), 2 anos (suspensão) e 180 dias (advertência). Interrupção pela instauração por até 140 dias.' },
+            { label: 'Independência de instâncias', detail: 'Sanções civis, penais e administrativas cumulam-se. Absolvição criminal só afasta responsabilidade administrativa se negar a EXISTÊNCIA do fato ou a AUTORIA.' }
+          ],
+          trap: 'A prescrição disciplinar NÃO começa da data em que o fato ocorreu, mas da data em que se tornou CONHECIDO pela Administração (Súmula 635 STJ).'
         }
       ];
 
