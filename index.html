@@ -7170,6 +7170,67 @@
           ],
           trap: 'A prescrição disciplinar NÃO começa da data em que o fato ocorreu, mas da data em que se tornou CONHECIDO pela Administração (Súmula 635 STJ).'
         }
+,
+        {
+          id: 'gov-dec13201-2026',
+          category: 'Administrativo & LAI',
+          title: 'Decreto nº 13.201/2026 — Governança de Dados Federal',
+          source: 'Decreto nº 13.201, de 9/12/2026 (DOU 10/12/2026) · Pré-corte 21/12/2026',
+          color: 'indigo',
+          mnemonic: 'EX-DPO-ACT: Executivo fora da TI · DPO sem voto · Compartilha sem ACT · Revogou o 10.046/19',
+          branches: [
+            { label: 'Revogação e escopo', detail: 'Revoga expressamente o Decreto nº 10.046/2019 e institui a Política de Governança de Dados para administração direta, autárquica e fundacional (estatais seguem regras de compartilhamento em serviço/política pública).' },
+            { label: 'Executivo de Dados (art. 14)', detail: 'Servidor, empregado público ou militar de carreira designado em até 30 dias, com acesso à alta administração e NÃO vinculado à unidade de TI.' },
+            { label: 'Encarregado / DPO', detail: 'NÃO tem direito a voto nas deliberações da instância estratégica — apenas orienta e presta apoio técnico em temas de dados pessoais.' },
+            { label: 'Compartilhamento e CCGD', detail: 'Dispensa convênio/ACT entre órgãos federais (privilegia interoperabilidade, com registro em art. 34) e recompõe o CCGD com perfil plural em cumprimento à ADI 6.649 / ADPF 695.' }
+          ],
+          trap: 'Pegadinha forte: o Decreto nº 13.201/2026 está em vigor desde 10/12/2026 (antes do corte de 21/12/2026). Errado dizer que o DPO vota na instância estratégica ou que ainda vige o Decreto nº 10.046/2019.'
+        },
+        {
+          id: 'const-organizacao-estado',
+          category: 'Constitucional',
+          title: 'Organização do Estado: Competências (Arts. 21 a 25)',
+          source: 'CF/88, arts. 21, 22, 23, 24 e 25 · EC nº 115/2022',
+          color: 'amber',
+          mnemonic: 'EX-PRI-CO-CON: 21 Exclusiva (Adm) · 22 Privativa (Leg) · 23 Comum (Adm) · 24 Concorrente (Leg)',
+          branches: [
+            { label: 'Exclusiva da União (art. 21)', detail: 'Competência administrativa/material indelegável. Inclui organizar e fiscalizar a proteção e o tratamento de dados pessoais (art. 21, XXVI — EC 115/2022).' },
+            { label: 'Privativa da União (art. 22)', detail: 'Competência legislativa delegável aos Estados por lei complementar sobre questões específicas. Inclui legislar sobre proteção e tratamento de dados pessoais (art. 22, XXX).' },
+            { label: 'Comum (art. 23)', detail: 'Competência administrativa de todos os entes (União, Estados, DF e Municípios), com cooperação disciplinada por lei complementar (parágrafo único).' },
+            { label: 'Concorrente (art. 24)', detail: 'Legislativa da União (normas gerais), Estados e DF (suplementar). Se não houver lei federal, Estado exerce competência plena; lei federal superveniente SUSPENDE eficácia estadual contrária.' }
+          ],
+          trap: 'Estados e Municípios NÃO têm competência concorrente para legislar sobre proteção de dados pessoais: é competência privativa da União (art. 22, XXX, CF/88).'
+        },
+        {
+          id: 'pt-cebraspe-que-se',
+          category: 'Português Cebraspe',
+          title: 'Funções do "QUE", do "SE" e Regras de Crase',
+          source: 'Gramática aplicada à prova objetiva Cebraspe (P1.1)',
+          color: 'blue',
+          mnemonic: 'O-ISSO / PA-PIS: "o qual" = relativo · "ISSO" = integrante · VTD+SE = PA · VTI/VI/VL+SE = PIS',
+          branches: [
+            { label: 'QUE: Relativo × Integrante', detail: 'Relativo retoma antecedente e equivale a o qual / a qual (oração adjetiva: vírgula muda o sentido entre restritiva e explicativa). Integrante introduz oração substantiva (troca por ISSO).' },
+            { label: 'SE: PA × PIS', detail: 'Partícula apassivadora (VTD/VTDI sem preposição): verbo concorda com o sujeito paciente. Índice de indeterminação (VTI, VI, VL): verbo fica OBRIGATORIAMENTE no singular.' },
+            { label: 'Crase proibida', detail: 'Antes de verbo, palavra masculina (salvo "à moda de"), pronome pessoal/demonstrativo sem artigo, expressões com palavras repetidas (dia a dia) e "a" no singular antes de plural.' },
+            { label: 'Crase facultativa', detail: 'Regra do "ATÉ SUA MARIA": depois da preposição "até", antes de pronome possessivo feminino singular adjetivo e antes de nome próprio feminino.' }
+          ],
+          trap: 'Trocar "a" no singular antes de plural ("a pessoas") por "às" altera a concordância/regência; retirar a vírgula antes de oração adjetiva explicativa altera o sentido original (erro clássico Cebraspe).'
+        },
+        {
+          id: 'reg-agencias-13848',
+          category: 'Regulação & LINDB',
+          title: 'Agências Reguladoras, AIR e LINDB (Arts. 20 a 30)',
+          source: 'Lei nº 13.848/2019 · Lei nº 13.874/2019 · LINDB (Dec.-Lei nº 4.657/1942)',
+          color: 'emerald',
+          mnemonic: 'AUT-AIR-DOLE: Autonomia (não soberania) · AIR prévia · Dolo ou erro grosseiro (art. 28)',
+          branches: [
+            { label: 'Natureza e autonomia (Lei 13.848)', detail: 'Autarquias especiais com autonomia funcional, decisória, administrativa e financeira; ausência de tutela hierárquica ou subordinação ministerial (cabe apenas supervisão/controle finalístico).' },
+            { label: 'Análise de Impacto (AIR)', detail: 'Obrigatória antes da edição/alteração de atos normativos de interesse geral (art. 6º da Lei 13.848 e art. 5º da Lei 13.874), com dispensa motivada em urgência ou baixo impacto.' },
+            { label: 'Consequencialismo (LINDB 20-21)', detail: 'Decisões administrativas, controladoras e judiciais não podem se fundar em valores jurídicos abstratos sem considerar consequências práticas (art. 20) e devem indicar condições de regularização (art. 21).' },
+            { label: 'Responsabilização (LINDB art. 28)', detail: 'O agente público só responde pessoalmente por suas decisões ou opiniões técnicas em caso de DOLO ou ERRO GROSSEIRO (culpa grave).' }
+          ],
+          trap: 'A autonomia das agências reguladoras NÃO impede controle judicial nem controle externo do TCU; e erro simples/divergência hermenêutica razoável NÃO gera responsabilidade pessoal do agente (LINDB, art. 28).'
+        }
       ];
 
       const MM_COLOR_MAP = {
